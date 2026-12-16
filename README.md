@@ -175,6 +175,8 @@ cd ai-workstation-full
 
 看到 `PASS` 且没有 `FAIL` 就说明装好了。`WARN` 通常是可选服务没登录（飞书、GitHub、Magpie）。
 
+装完会有 5 个本地应用：**Orca / Magpie / ego lite / Cua Driver / lark-cli**。各自作用、打开方式和版本自检命令见 [13 · 模块索引](docs/13-模块索引.md) 的「本地应用清单」。
+
 ### 5. 开始用
 
 ```bash

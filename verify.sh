@@ -121,6 +121,9 @@ if [ "$MODE" = "all" ] || [ "$MODE" = "stack" ]; then
     have opencode && pass "opencode: $(command -v opencode)" || fail_check "opencode 未安装"
     have orca && pass "orca: $(command -v orca)" || warn_check "orca 未安装（可选）"
     [ -d "/Applications/magpie.app" ] && pass "Magpie 已安装" || warn_check "Magpie 未安装（可选）"
+    [ -d "/Applications/ego lite.app" ] && pass "ego lite 已安装" || warn_check "ego lite 未安装（可选；浏览器自动化）"
+    have cua-driver && pass "cua-driver: $(command -v cua-driver)" || warn_check "cua-driver 未安装（可选；桌面 GUI）"
+    have lark-cli && pass "lark-cli: $(command -v lark-cli)" || warn_check "lark-cli 未安装（飞书 Skills 不可用）"
     if curl -fsS --max-time 3 http://127.0.0.1:3425/v1/models >/dev/null 2>&1; then
       pass "Magpie 网关可访问"
     else

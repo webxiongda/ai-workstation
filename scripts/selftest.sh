@@ -65,6 +65,7 @@ assert_file "$ROOT/docs/00-全景.md"
 assert_file "$ROOT/docs/08-reqflow工作流.md"
 assert_file "$ROOT/docs/09-组合拳.md"
 assert_file "$ROOT/docs/14-ECC-Ponytail-最佳方案.md"
+assert_contains "$ROOT/docs/13-模块索引.md" "本地应用清单"
 
 echo
 echo "== 3. dry-run 不写配置 =="
