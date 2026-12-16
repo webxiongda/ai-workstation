@@ -1,0 +1,31 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install shellcheck
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y shellcheck
+
+      - name: Shell syntax / shellcheck
+        run: |
+          bash -n bootstrap.sh verify.sh lib/*.sh scripts/*.sh
+          shellcheck -S error -x bootstrap.sh verify.sh lib/*.sh scripts/*.sh
+
+  selftest:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      # 所有模块已内置；CI 直接跑完整 selftest。
+      - name: Self test
+        run: bash scripts/selftest.sh

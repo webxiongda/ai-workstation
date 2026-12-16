@@ -1,0 +1,14 @@
+# 官网视频与 poster 只提交到 gh-pages 分支，main 由 tapes/ 可重建
+site/assets/videos/*.mp4
+site/assets/videos/*_poster.png
+
+# superpowers 执行账本（草稿区）
+.superpowers/
+
+# 通用
+.DS_Store
+node_modules/
+dist/
+
+# VHS 录制临时产物
+*.log

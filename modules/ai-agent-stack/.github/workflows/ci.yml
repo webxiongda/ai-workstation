@@ -1,0 +1,24 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install test dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y shellcheck jq ripgrep rsync
+
+      - name: Shell syntax / shellcheck
+        run: |
+          shellcheck -S error -x bootstrap.sh install.sh verify.sh uninstall.sh export.sh lib/*.sh scripts/*.sh
+
+      - name: Self test
+        run: bash scripts/selftest.sh

@@ -1,0 +1,23 @@
+.DS_Store
+*.log
+
+# 凭据
+.env
+.env.*
+!.env.example
+
+# 依赖 / 构建
+node_modules/
+dist/
+build/
+
+# 本地状态
+.ai-workstation/
+requirements/
+
+# 备份
+*.bak
+*.bak.*
+
+# 本地安装备份（含个人配置）
+backups/

@@ -1,0 +1,47 @@
+{
+  "upstream": {
+    "repo": "https://github.com/affaan-m/ECC",
+    "license": "MIT",
+    "commit": "bf100d562a6643406a67a0ec3c63a6b68058112f",
+    "note": "只取精选工程能力，不安装 ECC 全量 328 Skills / 72 Agents / Hooks。"
+  },
+  "skills": [
+    "coding-standards",
+    "backend-patterns",
+    "frontend-patterns",
+    "security-review",
+    "tdd-workflow",
+    "verification-loop",
+    "api-design",
+    "e2e-testing",
+    "strategic-compact",
+    "architecture-decision-records",
+    "codebase-onboarding",
+    "change-impact"
+  ],
+  "agents": {
+    "planner": { "readonly": true },
+    "code-reviewer": { "readonly": true },
+    "security-reviewer": { "readonly": true },
+    "tdd-guide": { "readonly": false },
+    "build-error-resolver": { "readonly": false },
+    "refactor-cleaner": { "readonly": false },
+    "code-simplifier": { "readonly": false },
+    "e2e-runner": { "readonly": false },
+    "database-reviewer": { "readonly": true },
+    "a11y-architect": { "readonly": true }
+  },
+  "commands": [
+    { "id": "plan", "output": "ecc-plan", "agent": "planner", "subagent": true },
+    { "id": "tdd", "output": "ecc-tdd", "agent": "tdd-guide", "subagent": true },
+    { "id": "code-review", "output": "ecc-review", "agent": "code-reviewer", "subagent": true },
+    { "id": "security", "output": "ecc-security", "agent": "security-reviewer", "subagent": true },
+    { "id": "verify", "output": "ecc-verify", "agent": "build", "subagent": false },
+    { "id": "build-fix", "output": "ecc-build-fix", "agent": "build-error-resolver", "subagent": true },
+    { "id": "refactor-clean", "output": "ecc-refactor", "agent": "refactor-cleaner", "subagent": true },
+    { "id": "e2e", "output": "ecc-e2e", "agent": "e2e-runner", "subagent": true },
+    { "id": "learn", "output": "ecc-learn", "agent": "build", "subagent": false },
+    { "id": "security-scan", "output": "ecc-security-scan", "agent": "security-reviewer", "subagent": true }
+  ],
+  "rules": ["common", "typescript", "vue", "web"]
+}

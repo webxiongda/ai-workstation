@@ -1,0 +1,15 @@
+# AI Agent Stack 基础 CLI 清单
+# 只放 formula；GUI 应用（Magpie / Orca / ego lite / CuaDriver）由脚本按需安装。
+brew "git"
+brew "gh"
+brew "jq"
+brew "ripgrep"
+brew "fd"
+brew "fzf"
+brew "zoxide"
+brew "eza"
+brew "bat"
+brew "starship"
+brew "uv"
+brew "node"
+brew "shellcheck"

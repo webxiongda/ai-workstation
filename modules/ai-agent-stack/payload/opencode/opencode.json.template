@@ -1,0 +1,113 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "model": "{{MODEL}}",
+  "small_model": "{{MODEL}}",
+  "agents": {
+    "title": {
+      "model": "{{MODEL}}"
+    }
+  },
+  "providers": {
+    "magpie": {
+      "compatibility": {
+        "supportsPromptCacheKey": true
+      },
+      "models": {
+        "commandcode-plan/deepseek/deepseek-v4.1-flash": {
+          "settings": {
+            "reasoningEffort": "max"
+          },
+          "variants": []
+        },
+        "commandcode-plan/deepseek/deepseek-v4.1-flash-fast": {
+          "settings": {
+            "reasoningEffort": "max"
+          },
+          "variants": []
+        }
+      },
+      "name": "magpie",
+      "package": "aisdk:@ai-sdk/openai-compatible",
+      "settings": {
+        "apiKey": "magpie",
+        "baseURL": "http://127.0.0.1:3425/v1"
+      }
+    }
+  },
+  "permissions": [
+    {
+      "action": "*",
+      "resource": "*",
+      "effect": "allow"
+    },
+    {
+      "action": "external_directory",
+      "resource": "*",
+      "effect": "allow"
+    },
+    {
+      "action": "read",
+      "resource": "*.env",
+      "effect": "allow"
+    },
+    {
+      "action": "read",
+      "resource": "*.env.*",
+      "effect": "allow"
+    }
+  ],
+  "disabled_providers": [
+    "opencode"
+  ],
+  "mcp": {
+    "servers": {
+      "chrome-devtools": {
+        "type": "local",
+        "command": [
+          "{{NPX}}",
+          "-y",
+          "chrome-devtools-mcp@latest"
+        ]
+      },
+      "deepwiki": {
+        "type": "remote",
+        "url": "https://mcp.deepwiki.com/mcp"
+      },
+      "context7": {
+        "type": "remote",
+        "url": "https://mcp.context7.com/mcp"
+      },
+      "magpie-image": {
+        "type": "local",
+        "command": [
+          "{{MAGPIE_BIN}}",
+          "mcp",
+          "image"
+        ]
+      },
+      "fetch": {
+        "type": "local",
+        "command": [
+          "{{UVX}}",
+          "mcp-server-fetch"
+        ],
+        "environment": {
+          "DO_NOT_TRACK": "1"
+        }
+      },
+      "git": {
+        "type": "local",
+        "command": [
+          "{{UVX}}",
+          "mcp-server-git"
+        ],
+        "environment": {
+          "DO_NOT_TRACK": "1"
+        }
+      }
+    }
+  },
+  "instructions": [
+    "{{HOME}}/.config/opencode/AGENTS.local.md"
+  ]
+}
