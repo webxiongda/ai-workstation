@@ -15,7 +15,7 @@
 | Ponytail 常驻插件 | ✅ 完成 | `opencode.json` 插件注册 + selftest |
 | AgentShield 包装 | ✅ 完成 | `scripts/security-scan.sh` + 假 agentshield 测试 |
 | 仓库自测 | ✅ 完成 | `scripts/selftest.sh`：PASS 51 / FAIL 0 |
-| 全量验证 | ✅ 完成 | `./verify.sh --static`：PASS 18 / WARN 0 / FAIL 0 |
+| 全量验证 | ✅ 完成 | `./verify.sh`：PASS 25 / WARN 0 / FAIL 0 |
 | CI（shellcheck + selftest） | ✅ 完成 | GitHub Actions |
 | 内置模块快照 | ✅ 完成 | `modules/*/UPSTREAM.md` |
 | 推送私有 GitHub 仓库 | ✅ 完成 | https://github.com/webxiongda/ai-workstation |

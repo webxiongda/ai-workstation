@@ -285,8 +285,8 @@ OpenCode 里的工程增强：
 自测：bash scripts/selftest.sh
 结果：PASS 51 / FAIL 0 / SKIP 0
 
-自测：./verify.sh --static（本机已装 OpenCode / Orca / Magpie / ECC / Ponytail）
-结果：PASS 18 / WARN 0 / FAIL 0
+自测：./verify.sh（本机已装 OpenCode / Orca / Magpie / ECC / Ponytail）
+结果：PASS 25 / WARN 0 / FAIL 0
 
 覆盖：
   正例：脚本语法、帮助、dry-run 不写入、ECC + Ponytail 安装、verify 分层

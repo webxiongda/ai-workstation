@@ -26,27 +26,27 @@ Ponytail 的核心原则正好适用于「集成」这件事：**能不加就不
 
 ```mermaid
 flowchart TB
-  subgraph 入口层
+  subgraph L1[软件与能力]
+    APP[Orca / Magpie / ego lite / Cua Driver / lark-cli]
+  end
+  subgraph L2[控制台]
     T[terminal-setup]
   end
-  subgraph 运行时
+  subgraph L3[Agent 运行时]
     O[OpenCode V2]
     R[AGENTS.md / 68 Skills / 18 Agents / 6 MCP]
   end
-  subgraph 工程增强层
+  subgraph L4[工程增强]
     E[ECC 精选<br/>12 Skills / 10 Agents / 10 Commands]
     S[AgentShield<br/>配置 / 密钥 / MCP 安全扫描]
     P[Ponytail<br/>最小改动 / review / audit / debt]
   end
-  subgraph 编排层
-    A[Orca<br/>worktree / 并行 / Automations]
-  end
+  APP --> T
   T --> O
   O --> R
   O --> E
   O --> S
   O --> P
-  A --> O
 ```
 
 | 层 | 组件 | 负责 | 不负责 |
