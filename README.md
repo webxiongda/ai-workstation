@@ -1,11 +1,11 @@
-# AI Workstation Full · 自包含完整版 AI 开发机
+# AI Workstation · 一套 AI 开发环境
 
 > 把一台新 Mac 变成「能直接开工」的 AI 开发机：
-> **终端环境 + OpenCode V2 + Orca + Magpie + ECC 精选 + Ponytail + 68 个 Skills + 18 个子代理 + 6 个 MCP + reqflow 业务工作流**。
+> **本机软件 + 终端环境 + OpenCode V2 + Orca + Magpie + ECC 精选 + Ponytail + 68 个 Skills + 18 个子代理 + 6 个 MCP**。
 >
 > 不是工具堆叠，而是一套有分层、有门禁、能自测、能回滚的工作方式。
 >
-> **本版本把五个模块全部内置为源码快照，不再依赖 git submodule；clone 即完整。**
+> **软件、控制台、Agent、工作流全部装在这一个仓库里；clone 即完整，不再依赖任何子仓库。**
 
 [![macOS 14+](https://img.shields.io/badge/macOS-14%2B-black?logo=apple)](https://www.apple.com/macos/)
 [![OpenCode V2](https://img.shields.io/badge/OpenCode-V2-5B67CA)](https://opencode.ai/)
@@ -19,10 +19,10 @@
 | 痛点 | 这套仓库的做法 |
 |---|---|
 | 新电脑装 AI 工具要折腾一整天 | 一条命令：`./bootstrap.sh --yes` |
-| 终端、Agent、模型、工作流各配各的 | 六层分工：入口 → 运行时 → 工程增强 → 编排 → 能力 → 业务工作流 |
+| 终端、Agent、模型、工作流各配各的 | 四层分工：软件与能力 → 控制台 → Agent 运行时 → 工程增强 |
 | 装完不会用，不知道怎么让 AI 干活 | 15 章指南 + 一个真实需求的完整闭环 |
 | 每个人规则不一样，输出质量靠运气 | 统一 `AGENTS.md` + 18 个子代理 + ECC 工程纪律 + Ponytail 编码节制 |
-| 需求做完经验留在聊天框 | reqflow 结项蒸馏，稳定知识回到长期 wiki |
+| 需求做完经验留在聊天框 | `/ecc-learn` 结项蒸馏，稳定知识回到长期 wiki |
 | 配置改坏了回不去 | 所有覆盖先备份到 `~/.ai-workstation/backups/<时间戳>/` |
 
 **适合谁：** 想把 AI 真正用进日常开发的工程师、小团队、要带新人的人。
@@ -35,11 +35,16 @@
 
 ```mermaid
 flowchart TB
-  subgraph L1[入口层]
+  subgraph L1[软件与能力]
+    APPS[本机应用<br/>Orca / Magpie / ego lite / Cua Driver]
+    CAPS[能力<br/>lark-cli / MCP / 浏览器 / 桌面]
+  end
+
+  subgraph L2[控制台]
     TERM[terminal-setup<br/>Zsh + Starship + eza/bat/fzf]
   end
 
-  subgraph L2[Agent 运行时]
+  subgraph L3[Agent 运行时]
     OC[OpenCode V2]
     RULES[AGENTS.md]
     SKILLS[68 Skills]
@@ -47,53 +52,26 @@ flowchart TB
     MCP[6 MCP]
   end
 
-  subgraph L25[工程增强层]
+  subgraph L4[工程增强]
     ECC[ECC 精选<br/>12 Skills / 10 Agents / 10 Commands]
     PONY[Ponytail<br/>最小改动 / review / audit]
   end
 
-  subgraph L3[编排层]
-    ORCA[Orca ADE]
-    WT[Worktree 隔离]
-    AUTO[Automations]
-    MOBILE[手机端 / 远程]
-  end
-
-  subgraph L4[能力层]
-    MAGPIE[Magpie 模型网关]
-    LARK[lark-cli 飞书]
-    EGO[ego lite 浏览器]
-    CUA[Cua Driver 桌面]
-  end
-
-  subgraph L5[工作流层]
-    REQ[reqflow]
-    G1[G1 需求确认]
-    G2[G2 方案确认]
-    G3[G3 pre-push]
-  end
-
+  APPS --> TERM
   TERM --> OC
   OC --> RULES & SKILLS & AGENTS & MCP
   OC --> ECC & PONY
-  ORCA --> OC
-  ORCA --> WT & AUTO & MOBILE
-  OC --> MAGPIE
-  OC --> LARK & EGO & CUA
-  REQ --> ORCA
-  REQ --> G1 & G2 & G3
-  REQ --> ECC & PONY
+  CAPS --> OC
 ```
 
 **一句话理解分层：**
 
+- **本机软件** 是地基：Orca 给任务开 worktree，Magpie 统一模型入口，ego / Cua 提供浏览器与桌面能力。
 - **terminal-setup** 是入口：Shell、提示符、现代 CLI、快捷键。
 - **OpenCode V2** 是大脑：读规则、加载 Skills、连模型、调工具。
 - **ECC 精选** 是工程体系：计划、TDD、审查、验证、ADR、onboarding、AgentShield。
 - **Ponytail** 是编码节制：最小完整改动，能删不写、能复用不新建。
-- **Orca** 是工作台：给每个任务开 worktree，并行跑多个 Agent。
-- **Magpie** 是嘴：把不同模型统一成 OpenAI 兼容接口（本地 `127.0.0.1:3425`）。
-- **reqflow** 是纪律：把需求从进入到结项组织成有门禁的闭环。
+- **Orca + ECC + Ponytail 合起来就是工作流**：worktree 隔离 → 计划 → TDD → 审查 → 验收 → 结项。
 
 ---
 
@@ -105,9 +83,9 @@ flowchart TB
 | Agent 运行时 | [ai-agent-stack](https://github.com/webxiongda/ai-agent-stack) | OpenCode V2 / 规则 / 68 Skills / 18 子代理 / 6 MCP / 跨 Agent 软链 | `modules/ai-agent-stack` |
 | 工程增强 | [ECC](https://github.com/affaan-m/ECC) | 精选 12 Skills / 10 Agents / 10 Commands / AgentShield | `modules/ECC` |
 | 编码节制 | [Ponytail](https://github.com/DietrichGebert/ponytail) | 最小改动 / review / audit / debt / task-to-PR | `modules/ponytail` |
-| 业务工作流 | [reqflow](https://github.com/webxiongda/reqflow) | 4 层 / 8 阶段 / 4 门禁 / 7 产物 | `modules/reqflow` |
 
-> 五个模块以 **源码快照** 内置在 `modules/`，一次 clone 即可完整使用，不需要 submodule / 额外权限。
+> 四个模块以 **源码快照** 内置在 `modules/`，一次 clone 即可完整使用，不需要 submodule / 额外权限。
+> 软件清单（Orca / Magpie / ego / Cua / lark-cli）也在本仓库的安装器里，一个命令装完。
 > ECC 只内置工程闭环最常用的 12/10/10，避免 328 Skills 的上下文通胀。
 
 ---
@@ -134,8 +112,8 @@ xcode-select --install
 brew install gh
 gh auth login
 
-gh repo clone webxiongda/ai-workstation-full
-cd ai-workstation-full
+gh repo clone webxiongda/ai-workstation
+cd ai-workstation
 ```
 
 > 本版本不使用 submodule；`modules/` 里已经是完整源码快照。
@@ -144,7 +122,7 @@ cd ai-workstation-full
 
 ```bash
 ./bootstrap.sh --dry-run     # 看会装什么，不改系统
-./bootstrap.sh --yes         # 全量：终端 + GUI + 配置 + ECC + Ponytail + 工作流
+./bootstrap.sh --yes         # 全量：软件 + 终端 + 配置 + ECC + Ponytail
 ```
 
 只想装其中一层：
@@ -153,7 +131,6 @@ cd ai-workstation-full
 ./bootstrap.sh --terminal-only --yes      # 只装终端
 ./bootstrap.sh --stack-only --yes         # 只装 OpenCode + 规则 + Skills + 工程增强
 ./bootstrap.sh --integrations-only --yes  # 只装 ECC 精选 + Ponytail
-./bootstrap.sh --workflow-only --yes      # 只接 reqflow
 ./bootstrap.sh --no-gui --yes             # 不装 Magpie / Orca 等 GUI
 ./bootstrap.sh --config-only --yes        # 只同步配置
 ```
@@ -199,25 +176,25 @@ opencode
 
 ```mermaid
 flowchart LR
-  A[早上<br/>orca open] --> B[接需求<br/>reqflow init]
+  A[早上<br/>orca open] --> B[接需求<br/>/ecc-plan]
   B --> C[开 worktree<br/>Orca 隔离]
-  C --> D[澄清 + 方案<br/>G1 / G2]
+  C --> D[澄清 + 方案<br/>人确认]
   D --> E[实现<br/>TDD + pre-push]
-  E --> F[验收<br/>真实证据]
-  F --> G[发布 + 结项<br/>蒸馏]
+  E --> F[审查 + 验收<br/>真实证据]
+  F --> G[发布 + 结项<br/>/ecc-learn]
   G --> A
 ```
 
 | 时段 | 动作 | 工具 |
 |---|---|---|
 | 早上 | 打开工作台，看昨天留下的任务 | `orca open` |
-| 接需求 | 初始化需求工作区，拉上下文 | `reqflow init --hooks` |
+| 接需求 | 把需求、约束、验收标准写成上下文快照 | `/ecc-plan` |
 | 开工 | 每个需求一个 worktree，互不踩文件 | Orca |
-| 澄清 | 产出 `requirements.md`，人确认 G1 | OpenCode + reqflow skill |
-| 方案 | 产出 `plan.md`，人确认 G2；先过 Ponytail 阶梯 | `/ecc-plan` + Ponytail |
+| 澄清 + 方案 | 产出计划，人确认后再动手 | `/ecc-plan` + Ponytail |
 | 实现 | 先写失败测试，再过 lint / test | `/ecc-tdd` + Ponytail |
-| 验收 | 用独立环境的真实证据 | `/ecc-verify` + reqflow `05-verify` |
-| 收尾 | 发布、复盘、蒸馏回 wiki | `/ecc-learn` + reqflow `06-release` / `07-closeout` |
+| 审查 | 代码质量 + 安全检查 + diff review | `/ecc-review` + `/ecc-security` |
+| 验收 | 用独立环境的真实证据 | `/ecc-verify` |
+| 收尾 | 发布、复盘、沉淀经验 | `/ecc-learn` |
 
 详细闭环见 [09 · 组合拳](docs/09-组合拳.md)。
 
@@ -235,14 +212,12 @@ ai-workstation/
 ├── CONTRIBUTING.md           # 怎么改、怎么测
 ├── lib/
 │   └── integrations.sh       # ECC + Ponytail 安装编排
-├── modules/                  # 五个内置模块（源码快照）
+├── modules/                  # 四个内置模块（源码快照）
 │   ├── terminal-setup/
 │   ├── ai-agent-stack/
 │   ├── ECC/
-│   ├── ponytail/
-│   └── reqflow/
+│   └── ponytail/
 ├── payload/
-│   ├── skills/reqflow/       # reqflow 桥接 Skill
 │   └── integrations/ecc/     # ECC 精选清单 / 纪律 / 说明
 ├── scripts/
 │   ├── selftest.sh           # 仓库自测（正例 + 反例）
@@ -259,7 +234,7 @@ ai-workstation/
 
 | 章节 | 你会学到 |
 |---|---|
-| [00 全景](docs/00-全景.md) | 为什么分六层，每层边界在哪 |
+| [00 全景](docs/00-全景.md) | 为什么分四层，每层边界在哪 |
 | [01 快速开始](docs/01-快速开始.md) | 从开箱到第一个需求，30 分钟 |
 | [02 控制台](docs/02-控制台.md) | terminal-setup 装什么、快捷键、回滚 |
 | [03 Magpie](docs/03-Magpie.md) | 模型网关、端口、provider、成本控制 |
@@ -267,13 +242,13 @@ ai-workstation/
 | [05 规则与子代理](docs/05-规则与子代理.md) | `AGENTS.md` 怎么写、18 个代理怎么用 |
 | [06 Skills 与 MCP](docs/06-Skills与MCP.md) | 68 + 12 个 Skills、6 个 MCP、安全边界 |
 | [07 Orca](docs/07-Orca.md) | worktree、并行 Agent、Automations、手机端 |
-| [08 reqflow 工作流](docs/08-reqflow工作流.md) | 4 层 / 8 阶段 / 4 门禁 / 7 产物 |
+| [08 工程闭环](docs/08-工程闭环.md) | 用 ECC + Ponytail 跑完需求 → 方案 → TDD → 验收 → 结项 |
 | [09 组合拳](docs/09-组合拳.md) | 一个真实需求从 PRD 到上线的完整闭环 |
 | [10 日常维护](docs/10-日常维护.md) | 升级、备份、日志、磁盘、卸载 |
 | [11 排错](docs/11-排错.md) | 常见问题的症状 / 原因 / 修法 |
 | [12 30 天上手计划](docs/12-30天上手计划.md) | 每周目标、验收标准、复盘节奏 |
 | [13 模块索引](docs/13-模块索引.md) | 上游文档、文件地图、命令速查 |
-| [14 ECC + Ponytail 最佳方案](docs/14-ECC-Ponytail-最佳方案.md) | 为什么精选而不是全量、12/10/10 选型、与 reqflow 的映射、分阶段路线 |
+| [14 ECC + Ponytail 最佳方案](docs/14-ECC-Ponytail-最佳方案.md) | 为什么精选而不是全量、12/10/10 选型、与工作流的分工、分阶段路线 |
 
 ---
 
@@ -290,8 +265,6 @@ orca open                         # 打开 Orca
 orca status                       # 看运行时
 orca automations list             # 看定时任务
 
-reqflow list                      # 看 4 层 / 8 阶段 / 4 门禁
-reqflow status                    # 看当前需求进度
 ./verify.sh                       # 全量健康检查
 ./scripts/selftest.sh             # 仓库自测
 ```
@@ -310,13 +283,13 @@ OpenCode 里的工程增强：
 
 ```text
 自测：bash scripts/selftest.sh
-结果：PASS 59 / FAIL 0 / SKIP 0
+结果：PASS 51 / FAIL 0 / SKIP 0
 
-自测：./verify.sh（本机已装 OpenCode / Orca / Magpie / ECC / Ponytail / reqflow）
-结果：PASS 28 / WARN 0 / FAIL 0
+自测：./verify.sh --static（本机已装 OpenCode / Orca / Magpie / ECC / Ponytail）
+结果：PASS 18 / WARN 0 / FAIL 0
 
 覆盖：
-  正例：脚本语法、帮助、dry-run 不写入、workflow-only 安装、ECC + Ponytail 安装、verify 分层
+  正例：脚本语法、帮助、dry-run 不写入、ECC + Ponytail 安装、verify 分层
   反例：空 HOME 的 verify 必须失败、伪造 GitHub Token 必须被检出、AgentShield 包装参数
   边界：README 文档链接、个人路径 / 凭据扫描、内置模块缺失时给出明确报错
 未验证：真实 GUI 安装（Magpie / Orca / ego / Cua）与 Magpie 登录，需要桌面环境手动确认
@@ -358,6 +331,5 @@ OpenCode 里的工程增强：
 - [ai-agent-stack](https://github.com/webxiongda/ai-agent-stack) · MIT
 - [ECC](https://github.com/affaan-m/ECC) · MIT（精选适配）
 - [Ponytail](https://github.com/DietrichGebert/ponytail) · MIT
-- [reqflow](https://github.com/webxiongda/reqflow) · MIT
 
 本仓库代码 MIT。`modules/` 内第三方内容归各自作者所有，许可见 `modules/*/LICENSE` 与 `THIRD_PARTY_NOTICES.md`。

@@ -8,7 +8,6 @@
 | ai-agent-stack | https://github.com/webxiongda/ai-agent-stack | MIT | `58d50cc`；完整安装脚本、payload、文档 |
 | ECC | https://github.com/affaan-m/ECC | MIT | `bf100d56`；精选 12 Skills / 10 Agents / 10 Commands / 4 Rule Packs |
 | Ponytail | https://github.com/DietrichGebert/ponytail | MIT | `c018488`；OpenCode 插件、hooks、skills、AGENTS.md |
-| reqflow | https://github.com/webxiongda/reqflow | MIT | `202f8f8`；完整工作流、模板、hooks、CLI |
 
 每个模块目录内保留上游 `LICENSE`；ECC / Ponytail / terminal-setup 另附 `UPSTREAM.md` 或 `VENDORED.md` 说明快照范围。
 

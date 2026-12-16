@@ -2,7 +2,7 @@
 
 > **结论：ECC 做「工程体系」，Ponytail 做「编码节制」。**
 > 最佳方案不是把 ECC 的 328 个 Skills、72 个 Agents 全量塞进 OpenCode，而是
-> **精选 ECC + 常驻 Ponytail + reqflow 门禁 + Orca 隔离**。这样既有体系，又不把上下文和配置撑爆。
+> **精选 ECC + 常驻 Ponytail + Orca 隔离**。这样既有体系，又不把上下文和配置撑爆。
 
 ---
 
@@ -14,7 +14,7 @@ ECC 很强，但它是「能力超市」，不是「最小可用配置」：
 |---|---|
 | 328 Skills / 72 Agents / 99 Commands | 技能目录本身占用大量上下文，Agent 选择困难 |
 | 15 个 hooks（格式化、typecheck、通知、自动审批） | 与 OpenCode V2 权限模型、现有插件冲突，噪音大 |
-| 独立 memory / instincts / continuous learning | 与 reqflow 的项目记忆、closeout 重复 |
+| 独立 memory / instincts / continuous learning | 与本项目 AGENTS.md + 文档的记忆方式重复 |
 | `install.sh --target opencode` 会按 ECC 形状重写全局配置 | 覆盖现有 68 Skills / 18 Agents / 6 MCP，风险高 |
 | 上游每周更新 | 全量跟随会把本项目变成 ECC 镜像，维护成本高 |
 
@@ -41,28 +41,21 @@ flowchart TB
   subgraph 编排层
     A[Orca<br/>worktree / 并行 / Automations]
   end
-  subgraph 工作流层
-    Q[reqflow<br/>8 阶段 / 4 门禁 / 7 产物]
-  end
   T --> O
   O --> R
   O --> E
   O --> S
   O --> P
   A --> O
-  Q --> A
-  Q --> E
-  Q --> P
 ```
 
 | 层 | 组件 | 负责 | 不负责 |
 |---|---|---|---|
-| 工程能力 | ECC 精选 | 计划、TDD、审查、验证、ADR、onboarding、影响分析、安全扫描 | 不替代 reqflow 的阶段门禁 |
+| 工程能力 | ECC 精选 | 计划、TDD、审查、验证、ADR、onboarding、影响分析、安全扫描 | 不负责安装软件与编排 |
 | 编码节制 | Ponytail | 最小完整改动、复用优先、review / audit / debt | 不砍安全、校验、错误处理、无障碍 |
-| 流程 | reqflow | G1 / G2 / G3、产物、结项蒸馏 | 不绑定具体 Agent / 平台 |
 | 隔离 | Orca | 一个需求一个 worktree、并行 Agent | 不读规则 / Skills |
 
-**一句话：reqflow 管「什么时候做什么」，ECC 管「怎么做得专业」，Ponytail 管「不要做多」。**
+**一句话：Orca 管「在哪做」，ECC 管「怎么做得专业」，Ponytail 管「不要做多」。**
 
 ---
 
@@ -137,24 +130,24 @@ flowchart TB
 | ECC 全量 328 Skills | 上下文通胀、选择困难 | 有明确需求且验证过 |
 | ECC 全量 72 Agents | 与现有 18 个子代理重叠 | 需要某种语言 / 领域专家时单个加 |
 | ECC hooks | 15 个 hook 噪音大，自动审批风险高 | 单独评估、最小 profile |
-| ECC memory / instincts | reqflow + closeout 已覆盖主线 | P2 评估 |
+| ECC memory / instincts | AGENTS.md + 文档已覆盖主线 | P2 评估 |
 | ECC `install.sh --target opencode` | 会重写全局配置 | 永不与本项目叠加 |
 | MCP 配置合并 | 现有 6 个 MCP 足够 | 有明确缺口时单独加 |
 
 ---
 
-## 5. 与 reqflow 八阶段的映射
+## 5. 与工程闭环的映射
 
-| 阶段 | ECC / Ponytail | reqflow 门禁 |
+| 阶段 | ECC / Ponytail | 人工确认点 |
 |---|---|---|
-| 0 intake | `codebase-onboarding` / `change-impact`；Ponytail「先读再改」 | 事实不全就回退 |
-| 1 clarify | `/ecc-plan` + `ecc-planner` 起草需求边界 | **G1 人工确认** |
-| 2 plan | `/ecc-plan` + ADR + Ponytail 阶梯 | **G2 人工确认** |
-| 3 execute | `/ecc-tdd` + `ecc-tdd-guide`；Ponytail 最小完整改动 | **G3 pre-push hook** |
-| 4 collaborate | `/ecc-review` + `ecc-code-reviewer` + `/ponytail-review` | unresolved 清零 |
-| 5 verify | `/ecc-verify` + `verification-loop` + `/ponytail-audit` | 真实环境证据 |
-| 6 release | `/ecc-security-scan`（AgentShield） | 人确认发布 |
-| 7 closeout | `/ecc-learn` + reqflow `closeout` | 人工确认后蒸馏 |
+| 0 接需求 | `codebase-onboarding` / `change-impact`；Ponytail「先读再改」 | 事实不全就回退 |
+| 1 澄清 | `/ecc-plan` + `ecc-planner` 起草需求边界 | 目标和验收标准确认 |
+| 2 方案 | `/ecc-plan` + ADR + Ponytail 阶梯 | 方案与最小改动确认 |
+| 3 实现 | `/ecc-tdd` + `ecc-tdd-guide`；Ponytail 最小完整改动 | 测试先红后绿 |
+| 4 审查 | `/ecc-review` + `ecc-code-reviewer` + `/ponytail-review` | unresolved 清零 |
+| 5 验收 | `/ecc-verify` + `verification-loop` + `/ponytail-audit` | 真实环境证据 |
+| 6 发布 | `/ecc-security-scan`（AgentShield） | 人确认发布 |
+| 7 结项 | `/ecc-learn` | 人工确认后沉淀 |
 
 ---
 
@@ -200,7 +193,6 @@ flowchart TB
 
 ```text
 /ecc-learn 提取本次可复用经验
-reqflow advance closeout
 ```
 
 ---
@@ -308,7 +300,7 @@ flowchart LR
 1. **ECC 提供体系，Ponytail 提供节制**：一个负责「做得专业」，一个负责「不要做多」；
 2. **精选而非全量**：12/10/10 覆盖 80% 日常工程闭环，避免 328 Skills 的上下文通胀；
 3. **不覆盖现有能力**：`ecc-` 前缀 + 只增不覆盖 + 备份，现有 68 Skills / 18 Agents / 6 MCP 保持稳定；
-4. **和 reqflow 咬合**：每个 ECC / Ponytail 资产都能落到 8 阶段和 4 门禁上，不是孤立工具；
+4. **每层咬合**：每个 ECC / Ponytail 资产都能落到接需求 → 方案 → 实现 → 验收 → 结项上，不是孤立工具；
 5. **可回滚**：内置快照 + 安装器备份 + 插件路径可重生成；
 6. **符合 Ponytail 自身哲学**：连「集成」都只做最小完整版本。
 

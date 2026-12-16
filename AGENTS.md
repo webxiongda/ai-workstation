@@ -13,7 +13,7 @@
 |---|---|---|
 | `modules/terminal-setup` | 内置源码快照 | ❌ 不改；从上游更新快照 |
 | `modules/ai-agent-stack` | 内置源码快照 | ❌ 不改；从上游更新快照 |
-| `modules/reqflow` | 内置源码快照 | ❌ 不改；从上游更新快照 |
+| `modules/ECC` | 内置源码快照 | ❌ 不改；从上游更新快照 |
 | `bootstrap.sh` / `verify.sh` | 本仓库编排逻辑 | ✅ 可改 |
 | `docs/` / `README.md` | 本仓库指南 | ✅ 可改 |
 | `payload/` | 本仓库自己的模板 / 桥接 | ✅ 可改 |
@@ -70,7 +70,6 @@ shellcheck -S error -x bootstrap.sh verify.sh scripts/*.sh   # 已安装时
 | 把密码 / Token / 私钥写进仓库 | 环境变量 / keychain / `{env:NAME}` |
 | 把个人 IP / chat_id / 服务器写进文档 | 占位符；个人值放 `AGENTS.local.md` |
 | 直接改 `modules/` 内容 | 从上游更新快照 |
-| 用 `--no-verify` 绕 reqflow G3 | 修测试或实现 |
 | 在仓库里放 `.env` | 放本机，仓库只放 `.env.example` |
 
 提交前跑：
@@ -88,7 +87,7 @@ shellcheck -S error -x bootstrap.sh verify.sh scripts/*.sh   # 已安装时
 ```text
 feat: 增加 --terminal-only 模式
 fix: 修复内置模块缺失时 dry-run 报错
-docs: 补充 reqflow 门禁说明
+docs: 补充工程闭环说明
 chore: 更新内置模块快照
 ```
 

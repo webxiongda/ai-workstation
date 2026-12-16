@@ -11,7 +11,7 @@
 | 文档 | `README.md` / `docs/` | 纠错、补图、补排错 |
 | 编排 | `bootstrap.sh` / `verify.sh` | 新参数、新检查 |
 | 自测 | `scripts/selftest.sh` | 新正例 / 反例 |
-| 桥接 | `payload/skills/` | 新 Skill / 模板 |
+| 桥接 | `payload/integrations/` | ECC 精选清单 / 纪律说明 |
 | 内置模块 | `modules/*` | 一般不改；更新快照时同步 `UPSTREAM.md` |
 
 > `modules/` 是源码快照，不再使用 submodule；更新时从上游复制对应目录。
@@ -21,8 +21,8 @@
 ## 2. 本地开发
 
 ```bash
-git clone https://github.com/webxiongda/ai-workstation-full.git
-cd ai-workstation-full
+git clone https://github.com/webxiongda/ai-workstation.git
+cd ai-workstation
 
 ./bootstrap.sh --help
 ./scripts/selftest.sh
@@ -103,7 +103,7 @@ git commit -m "chore: 更新 <name> 快照到 <commit>"
 ```text
 feat: 增加 --terminal-only 模式
 fix: 修复内置模块缺失时 dry-run 报错
-docs: 补充 reqflow 门禁说明
+docs: 补充工程闭环说明
 chore: 更新内置模块快照
 ```
 

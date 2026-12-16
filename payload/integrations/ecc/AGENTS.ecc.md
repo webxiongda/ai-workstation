@@ -9,7 +9,7 @@
 3. **验证闭环**：build / typecheck / lint / test / security / diff review 缺一不可。
 4. **安全审查**：认证、用户输入、密钥、API、支付 / 储值类改动必须过 security-review。
 5. **上下文节制**：只加载当前阶段需要的 Skill；长会话在阶段边界 compact。
-6. **复盘沉淀**：结项用 reqflow closeout / ECC learn 蒸馏，不把经验留在聊天框。
+6. **复盘沉淀**：结项用 ECC learn 蒸馏，不把经验留在聊天框。
 
 ## 编码节制（Ponytail）
 

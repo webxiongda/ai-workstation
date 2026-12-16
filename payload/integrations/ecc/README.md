@@ -7,7 +7,7 @@
 ECC 有 72 个 agents、328 个 skills、99 个 commands，还带 hooks / memory / AgentShield。全量装进 OpenCode 会带来三个问题：
 
 1. **上下文通胀**：技能目录本身就会占用可观的上下文；
-2. **规则冲突**：ECC 的 hooks / rules 与 ai-workstation 的交付铁律、reqflow 门禁可能互相覆盖；
+2. **规则冲突**：ECC 的 hooks / rules 与 ai-workstation 的交付铁律可能互相覆盖；
 3. **维护成本**：上游每周更新，全量跟随会把本项目变成 ECC 的镜像。
 
 所以这里采用 **精选适配**：只取工程闭环最常用的 12 个 skills、10 个 agents、10 个 commands，并统一加 `ecc-` 前缀，避免覆盖现有能力。
@@ -25,7 +25,7 @@ ECC 有 72 个 agents、328 个 skills、99 个 commands，还带 hooks / memory
 
 - ECC 的 72 个 agents / 328 个 skills 全量目录；
 - ECC 的 hooks 运行时（格式化、typecheck、通知、自动审批等）——与 OpenCode V2 的权限模型和现有插件容易冲突，默认不启用；
-- ECC 的 memory / instincts / continuous-learning——reqflow 的项目记忆 + closeout 已覆盖主线；需要时再按上游文档单独开；
+- ECC 的 memory / instincts / continuous-learning——AGENTS.md + 文档已覆盖主线；需要时再按上游文档单独开；
 - ECC 的 `install.sh --target opencode`——它会按 ECC 的形状重写 `~/.config/opencode`，与本项目的 68 Skills / 18 Agents 冲突。
 
 ## 安装

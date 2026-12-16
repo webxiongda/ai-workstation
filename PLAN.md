@@ -14,19 +14,18 @@
 | ECC 精选 12/10/10 | ✅ 完成 | `--integrations-only` + selftest |
 | Ponytail 常驻插件 | ✅ 完成 | `opencode.json` 插件注册 + selftest |
 | AgentShield 包装 | ✅ 完成 | `scripts/security-scan.sh` + 假 agentshield 测试 |
-| reqflow 桥接 Skill | ✅ 完成 | `--workflow-only` 安装 + 验证 |
-| 仓库自测 | ✅ 完成 | `scripts/selftest.sh`：PASS 59 / FAIL 0 |
-| 全量验证 | ✅ 完成 | `./verify.sh`：PASS 28 / WARN 0 / FAIL 0 |
+| 仓库自测 | ✅ 完成 | `scripts/selftest.sh`：PASS 51 / FAIL 0 |
+| 全量验证 | ✅ 完成 | `./verify.sh --static`：PASS 18 / WARN 0 / FAIL 0 |
 | CI（shellcheck + selftest） | ✅ 完成 | GitHub Actions |
 | 内置模块快照 | ✅ 完成 | `modules/*/UPSTREAM.md` |
-| 推送私有 GitHub 仓库 | ✅ 完成 | https://github.com/webxiongda/ai-workstation-full |
+| 推送私有 GitHub 仓库 | ✅ 完成 | https://github.com/webxiongda/ai-workstation |
 | 公开版脱敏 | ⏳ 待评估 | 见 README「想改成公开仓库」 |
 
 ---
 
 ## v1.0（当前）
 
-- [x] terminal-setup / ai-agent-stack / ECC / ponytail / reqflow 五模块内置（无 submodule）
+- [x] terminal-setup / ai-agent-stack / ECC / ponytail 四模块内置（无 submodule）
 - [x] 统一安装入口，支持分层安装
 - [x] 统一验证入口
 - [x] 正例 + 反例自测
@@ -54,8 +53,7 @@
 
 ## v1.2（可选）
 
-- [ ] 增加 `skillvault` 作为 Skill 管理前端
-- [ ] 增加 `mac-setup` 作为系统层模块
+- [ ] 增加 Skill 管理前端（浏览 / 开关本地 Skills）
 - [ ] 支持 Linux（terminal-setup 已支持 Debian / WSL；stack 目前 macOS 为主）
 - [x] GitHub Actions 直接跑完整 selftest（无 submodule）
 

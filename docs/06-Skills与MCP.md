@@ -75,20 +75,6 @@ description: 一句话说明什么时候用。写用户会说的原话，不要�
 | Orca / 工单 | `orca-cli`、`orchestration`、`orca-plugin-authoring`、`orca-per-workspace-env`、`orca-jira`、`orca-linear`、`jira-tickets`、`linear-tickets` | 多智能体、Jira / Linear |
 | 其他 | `find-skills`、`price-check`、`douyin-open-cli`、`grill-me` | 找技能、查价、抖音 CLI |
 
-安装 reqflow 后额外多 9 个：
-
-```text
-reqflow           # 总入口
-reqflow-intake    # 上下文
-reqflow-clarify   # G1
-reqflow-plan      # G2
-reqflow-execute   # TDD
-reqflow-collaborate
-reqflow-verify
-reqflow-release
-reqflow-closeout
-```
-
 安装 ECC 精选后额外多 12 个 `ecc-*` Skills：
 
 | Skill | 用途 |
@@ -276,6 +262,5 @@ V2 形状：
 
 - `modules/ai-agent-stack/docs/06-Skills.md`
 - `modules/ai-agent-stack/docs/07-MCP.md`
-- `modules/reqflow/skills/README.md`
 - `payload/integrations/ecc/README.md`
 - [14 · ECC + Ponytail 最佳方案](14-ECC-Ponytail-最佳方案.md)

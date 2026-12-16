@@ -2,20 +2,19 @@
 # AI Workstation · 统一安装入口
 #
 # 把四层能力按顺序装好：
-#   1. 控制台：terminal-setup（Zsh / Starship / eza / bat / fzf ...）
-#   2. Agent 运行时：ai-agent-stack（OpenCode V2 + 规则 + Skills + 子代理 + MCP）
-#   3. 工程增强：ECC 精选（Skills / Agents / Commands / AgentShield）+ Ponytail
-#   4. 业务工作流：reqflow（需求 → 方案 → TDD → 验收 → 发布 → 结项）
+#   1. 软件：Magpie / Orca / ego lite / Cua Driver 与本机应用清单
+#   2. 控制台：terminal-setup（Zsh / Starship / eza / bat / fzf ...）
+#   3. Agent 运行时：ai-agent-stack（OpenCode V2 + 规则 + Skills + 子代理 + MCP）
+#   4. 工程增强：ECC 精选（Skills / Agents / Commands / AgentShield）+ Ponytail
 #
 # 用法：
 #   ./bootstrap.sh --dry-run                 # 预览
-#   ./bootstrap.sh --yes                     # 全量（GUI + 终端 + 配置 + 工作流）
+#   ./bootstrap.sh --yes                     # 全量（软件 + 终端 + 配置 + 工程增强）
 #   ./bootstrap.sh --no-gui --yes            # 不装 Magpie / Orca 等 GUI
 #   ./bootstrap.sh --config-only --yes       # 只同步配置，不装任何软件
 #   ./bootstrap.sh --terminal-only --yes     # 只装终端环境
 #   ./bootstrap.sh --stack-only --yes        # 只装 AI Agent Stack + 工程增强
 #   ./bootstrap.sh --integrations-only --yes # 只装 ECC 精选 + Ponytail
-#   ./bootstrap.sh --workflow-only --yes     # 只接 reqflow 工作流
 #   ./bootstrap.sh --verify-only             # 只跑验证
 
 set -euo pipefail
@@ -164,7 +163,6 @@ AI Workstation · 从终端到多智能体的完整工作台
   --terminal-only     只安装终端环境（terminal-setup）
   --stack-only        只安装 AI Agent Stack + 工程增强
   --integrations-only 只安装 ECC 精选 + Ponytail
-  --workflow-only     只接入 reqflow 业务需求工作流
   --verify-only       只运行验证
 
 安装范围：
@@ -191,7 +189,6 @@ AI Workstation · 从终端到多智能体的完整工作台
   ./bootstrap.sh --config-only --yes
   ./bootstrap.sh --terminal-only --yes
   ./bootstrap.sh --integrations-only --yes
-  ./bootstrap.sh --workflow-only --yes
   AI_WORKSTATION_TARGET_HOME=/tmp/ws ./bootstrap.sh --config-only --yes
 EOF
 }
@@ -202,7 +199,6 @@ parse_args() {
       --terminal-only) MODE="terminal"; shift ;;
       --stack-only)    MODE="stack"; shift ;;
       --integrations-only|--enhance-only) MODE="integrations"; shift ;;
-      --workflow-only) MODE="workflow"; shift ;;
       --verify-only)   MODE="verify"; shift ;;
       --full)          STACK_FULL=1; shift ;;
       --no-gui)        STACK_FULL=0; shift ;;
@@ -245,8 +241,7 @@ ensure_modules() {
     terminal) needed=(terminal-setup) ;;
     stack)    needed=(ai-agent-stack) ;;
     integrations) needed=() ;;
-    workflow) needed=(reqflow) ;;
-    all)      needed=(terminal-setup ai-agent-stack reqflow) ;;
+    all)      needed=(terminal-setup ai-agent-stack) ;;
     *)        return 0 ;;
   esac
 
@@ -266,7 +261,6 @@ ensure_modules() {
     case "$m" in
       terminal-setup) [ -f "$ROOT/modules/terminal-setup/setup.sh" ] || missing=1 ;;
       ai-agent-stack) [ -f "$ROOT/modules/ai-agent-stack/bootstrap.sh" ] || missing=1 ;;
-      reqflow)        [ -f "$ROOT/modules/reqflow/bin/reqflow.mjs" ] || missing=1 ;;
       ECC)            [ -d "$ROOT/modules/ECC/skills" ] || missing=1 ;;
       ponytail)       [ -d "$ROOT/modules/ponytail/.opencode/plugins" ] || missing=1 ;;
     esac
@@ -330,60 +324,6 @@ install_stack() {
     bash "$ROOT/modules/ai-agent-stack/bootstrap.sh" "${args[@]}"
 }
 
-install_workflow() {
-  step "业务工作流：reqflow"
-  if [ ! -f "$ROOT/modules/reqflow/bin/reqflow.mjs" ]; then
-    if [ "$DRY_RUN" = "1" ]; then
-      dim "[dry-run] 内置模块缺失：modules/reqflow"
-      return 0
-    fi
-    die "缺少内置模块 modules/reqflow；请重新克隆仓库"
-  fi
-
-  local skill_root="$TARGET_HOME/.config/opencode/skills"
-  local bin_dir="$TARGET_HOME/.local/bin"
-  local stages=(00-intake 01-clarify 02-plan 03-execute 04-collaborate 05-verify 06-release 07-closeout)
-
-  if [ "$DRY_RUN" = "1" ]; then
-    dim "[dry-run] symlink reqflow -> $bin_dir/reqflow"
-    dim "[dry-run] install reqflow bridge skill -> $skill_root/reqflow/SKILL.md"
-    dim "[dry-run] symlink reqflow stage skills -> $skill_root/reqflow-*"
-    dim "[dry-run] write workflow.zsh + .zshrc block"
-    return 0
-  fi
-
-  mkdir -p "$bin_dir" "$skill_root"
-  link_path "$ROOT/modules/reqflow/bin/reqflow.mjs" "$bin_dir/reqflow"
-  ok "reqflow CLI: $bin_dir/reqflow"
-
-  install_file "$ROOT/payload/skills/reqflow/SKILL.md" "$skill_root/reqflow/SKILL.md" 644
-  local stage id
-  for stage in "${stages[@]}"; do
-    id="reqflow-${stage#*-}"
-    link_path "$ROOT/modules/reqflow/skills/$stage" "$skill_root/$id"
-  done
-  ok "reqflow Skills: 1 个桥接 + 8 个阶段"
-
-  local zsh_file="$TARGET_HOME/.config/ai-workstation/workflow.zsh"
-  if [ "$DRY_RUN" != "1" ]; then
-    mkdir -p "$(dirname "$zsh_file")"
-    cat > "$zsh_file" <<EOF
-# AI Workstation · 工作流集成（由 bootstrap.sh 生成）
-export AI_WORKSTATION_HOME="$ROOT"
-case ":\$PATH:" in
-  *":\$HOME/.local/bin:"*) ;;
-  *) export PATH="\$HOME/.local/bin:\$PATH" ;;
-esac
-alias rf='reqflow'
-EOF
-  fi
-  write_block "$TARGET_HOME/.zshrc" \
-    "# >>> ai-workstation >>>" \
-    "# <<< ai-workstation <<<" \
-    '[ -f "$HOME/.config/ai-workstation/workflow.zsh" ] && . "$HOME/.config/ai-workstation/workflow.zsh"'
-  ok "工作流 shell 集成完成"
-}
-
 print_next() {
   step "下一步"
   cat <<EOF
@@ -400,10 +340,10 @@ print_next() {
    /ecc-plan  /ecc-tdd  /ecc-review  /ecc-verify
    /ponytail  /ponytail-review  /ponytail-audit
 
-5. 跑一次工作流：
-   cd <你的项目>
-   reqflow init demo --dir ./requirements --hooks
-   cd ./requirements/demo && reqflow status
+5. 跑一次完整闭环：
+   /ecc-plan 接一个真实需求
+   /ecc-tdd 写测试 → 实现 → 重构
+   /ecc-verify 收尾验收
 
 6. 健康检查：
    "$ROOT/verify.sh"
@@ -428,14 +368,14 @@ main() {
 /_/   \_\___|      \_/\_/ \___/|_|  |_|\__,_|___/_/\_\  \__\___/| .__/|_|
                                                                  |_|
 EOF
-    dim "终端 + OpenCode V2 + Orca + Magpie + ECC + Ponytail + reqflow"
+    dim "终端 + OpenCode V2 + Orca + Magpie + ECC + Ponytail"
   }
 
   banner
   print_plan
 
   if [ "$MODE" = "all" ] || [ "$MODE" = "terminal" ] || [ "$MODE" = "stack" ] \
-     || [ "$MODE" = "integrations" ] || [ "$MODE" = "workflow" ]; then
+     || [ "$MODE" = "integrations" ]; then
     ensure_modules
   fi
 
@@ -447,7 +387,6 @@ EOF
       install_terminal
       install_stack
       install_integrations
-      install_workflow
       ;;
     terminal) install_terminal ;;
     stack)
@@ -455,7 +394,6 @@ EOF
       install_integrations
       ;;
     integrations) install_integrations ;;
-    workflow) install_workflow ;;
     *) die "未知模式：$MODE" ;;
   esac
 
@@ -466,7 +404,6 @@ EOF
       terminal) verify_args=(--terminal-only) ;;
       stack)    verify_args=(--stack-only) ;;
       integrations) verify_args=(--integrations-only) ;;
-      workflow) verify_args=(--workflow-only) ;;
     esac
     if "$ROOT/verify.sh" ${verify_args[@]+"${verify_args[@]}"}; then
       ok "验证通过"

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# AI Workstation 仓库自测：语法、帮助、dry-run、只装工作流、反例、安全扫描。
+# AI Workstation 仓库自测：语法、帮助、dry-run、工程增强、反例、安全扫描。
 # 不依赖 macOS；内置模块缺失时自动跳过模块相关用例。
 
 set -u
@@ -34,7 +34,7 @@ scan_repo() {
 }
 
 MODULES_OK=1
-for m in terminal-setup ai-agent-stack reqflow; do
+for m in terminal-setup ai-agent-stack; do
   [ -n "$(ls -A "$ROOT/modules/$m" 2>/dev/null)" ] || MODULES_OK=0
 done
 INTEGRATIONS_OK=1
@@ -59,10 +59,9 @@ if bash "$ROOT/bootstrap.sh" --help >/dev/null 2>&1; then ok "bootstrap --help �
 if bash "$ROOT/verify.sh" --help >/dev/null 2>&1; then ok "verify --help 正常"; else bad "verify --help 失败"; fi
 assert_contains "$ROOT/bootstrap.sh" "--terminal-only"
 assert_contains "$ROOT/bootstrap.sh" "--integrations-only"
-assert_contains "$ROOT/bootstrap.sh" "--workflow-only"
 assert_file "$ROOT/README.md"
 assert_file "$ROOT/docs/00-全景.md"
-assert_file "$ROOT/docs/08-reqflow工作流.md"
+assert_file "$ROOT/docs/08-工程闭环.md"
 assert_file "$ROOT/docs/09-组合拳.md"
 assert_file "$ROOT/docs/14-ECC-Ponytail-最佳方案.md"
 assert_contains "$ROOT/docs/13-模块索引.md" "本地应用清单"
@@ -79,36 +78,6 @@ else
   sed -n '1,80p' "$TMP/dry.log" | sed 's/^/    /'
 fi
 assert_not_exists "$DRY/.config/opencode"
-
-echo
-echo "== 4. 只装工作流 =="
-WF="$TMP/wf-home"
-if [ "$MODULES_OK" = "1" ]; then
-  if ( export AI_WORKSTATION_TARGET_HOME="$WF" AI_WORKSTATION_STATE_HOME="$TMP/wf-state"; \
-       bash "$ROOT/bootstrap.sh" --workflow-only --yes --no-verify ) >"$TMP/wf.log" 2>&1; then
-    ok "workflow-only 执行成功"
-  else
-    bad "workflow-only 执行失败"
-    sed -n '1,100p' "$TMP/wf.log" | sed 's/^/    /'
-  fi
-  assert_file "$WF/.local/bin/reqflow"
-  assert_file "$WF/.config/opencode/skills/reqflow/SKILL.md"
-  assert_file "$WF/.config/opencode/skills/reqflow-intake/SKILL.md"
-  assert_file "$WF/.config/opencode/skills/reqflow-closeout/SKILL.md"
-  assert_contains "$WF/.zshrc" "# >>> ai-workstation >>>"
-
-  echo
-  echo "== 5. verify --workflow-only 正例 =="
-  if AI_WORKSTATION_TARGET_HOME="$WF" bash "$ROOT/verify.sh" --workflow-only >"$TMP/verify-wf.log" 2>&1; then
-    ok "verify --workflow-only 通过"
-    tail -1 "$TMP/verify-wf.log" | sed 's/^/    /'
-  else
-    bad "verify --workflow-only 失败"
-    sed -n '1,120p' "$TMP/verify-wf.log" | sed 's/^/    /'
-  fi
-else
-  skip "内置模块缺失，跳过 workflow-only 用例"
-fi
 
 echo
 echo "== 5.1 ECC + Ponytail 集成 =="
@@ -203,7 +172,6 @@ if [ "$MODULES_OK" = "1" ] && [ "$INTEGRATIONS_OK" = "1" ]; then
   assert_file "$CFG/.config/opencode/agents/ecc-planner.md"
   assert_file "$CFG/.config/opencode/skills/ecc-coding-standards/SKILL.md"
   assert_file "$CFG/.config/opencode/commands/ecc-plan.md"
-  assert_file "$CFG/.local/bin/reqflow"
   if AI_WORKSTATION_TARGET_HOME="$CFG" bash "$ROOT/verify.sh" --static >"$TMP/verify-cfg.log" 2>&1; then
     ok "verify --static（临时 HOME）通过"
     tail -1 "$TMP/verify-cfg.log" | sed 's/^/    /'

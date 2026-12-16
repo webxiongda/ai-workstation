@@ -75,7 +75,7 @@ flowchart TB
 
 ```bash
 mkdir -p ~/Desktop/AI办公环境
-cd ~/Desktop/ai-workstation-full
+cd ~/Desktop/ai-workstation
 
 orca repo add --path "$HOME/Desktop/AI办公环境" --kind folder --json
 orca repo add --path "$HOME/Desktop/ai-workstation" --json

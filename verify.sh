@@ -2,12 +2,11 @@
 # AI Workstation 健康检查
 #
 # 用法：
-#   ./verify.sh                  # 检查全部三层
+#   ./verify.sh                  # 检查全部四层
 #   ./verify.sh --static         # 跳过 CLI / GUI / 服务检查
 #   ./verify.sh --terminal-only      # 只查控制台
 #   ./verify.sh --stack-only         # 只查 Agent 运行时 + 工程增强
 #   ./verify.sh --integrations-only  # 只查 ECC / Ponytail
-#   ./verify.sh --workflow-only      # 只查 reqflow
 #   ./verify.sh --deep               # 额外跑 ai-agent-stack 的深度检查
 
 set -euo pipefail
@@ -25,9 +24,8 @@ for arg in "$@"; do
     --terminal-only) MODE="terminal" ;;
     --stack-only) MODE="stack" ;;
     --integrations-only|--enhance-only) MODE="integrations" ;;
-    --workflow-only) MODE="workflow" ;;
     -h|--help)
-      sed -n '2,12p' "$0" | sed 's/^# //'
+      sed -n '2,11p' "$0" | sed 's/^# //'
       exit 0 ;;
     *) echo "未知参数：$arg" >&2; exit 2 ;;
   esac
@@ -65,8 +63,7 @@ case "$MODE" in
   terminal) needed=(terminal-setup) ;;
   stack)    needed=(ai-agent-stack ECC ponytail) ;;
   integrations) needed=(ECC ponytail) ;;
-  workflow) needed=(reqflow) ;;
-  all)      needed=(terminal-setup ai-agent-stack ECC ponytail reqflow) ;;
+  all)      needed=(terminal-setup ai-agent-stack ECC ponytail) ;;
 esac
 for m in "${needed[@]}"; do
   if [ -d "$ROOT/modules/$m" ] && [ -n "$(ls -A "$ROOT/modules/$m" 2>/dev/null)" ]; then
@@ -197,53 +194,10 @@ if [ "$MODE" = "all" ] || [ "$MODE" = "stack" ] || [ "$MODE" = "integrations" ];
   fi
 fi
 
-# ---------- 工作流 ----------
-if [ "$MODE" = "all" ] || [ "$MODE" = "workflow" ]; then
-  info "业务工作流（reqflow）"
-  if have node; then
-    if node "$ROOT/modules/reqflow/bin/reqflow.mjs" validate >/dev/null 2>&1; then
-      pass "reqflow workflow 规范校验通过"
-    else
-      fail_check "reqflow workflow 校验失败"
-    fi
-  else
-    fail_check "缺少 node，无法运行 reqflow"
-  fi
-
-  if [ -x "$TARGET_HOME/.local/bin/reqflow" ]; then
-    pass "reqflow CLI: $TARGET_HOME/.local/bin/reqflow"
-  else
-    fail_check "缺少 reqflow CLI（./bootstrap.sh --workflow-only）"
-  fi
-
-  if [ -f "$TARGET_HOME/.config/opencode/skills/reqflow/SKILL.md" ]; then
-    pass "reqflow 桥接 Skill 存在"
-  else
-    fail_check "缺少 reqflow 桥接 Skill"
-  fi
-
-  missing_stage=""
-  for stage in 00-intake 01-clarify 02-plan 03-execute 04-collaborate 05-verify 06-release 07-closeout; do
-    id="reqflow-${stage#*-}"
-    [ -e "$TARGET_HOME/.config/opencode/skills/$id" ] || missing_stage="$missing_stage $id"
-  done
-  if [ -z "$missing_stage" ]; then
-    pass "8 个阶段 Skill 齐全"
-  else
-    fail_check "缺少阶段 Skill：$missing_stage"
-  fi
-
-  if grep -qF -- "# >>> ai-workstation >>>" "$TARGET_HOME/.zshrc" 2>/dev/null; then
-    pass ".zshrc 含 ai-workstation 集成"
-  else
-    warn_check ".zshrc 未找到 ai-workstation 集成"
-  fi
-fi
-
 # ---------- 文档与安全 ----------
 info "仓库"
 doc_count=0
-for f in README.md docs/00-全景.md docs/08-reqflow工作流.md docs/09-组合拳.md docs/14-ECC-Ponytail-最佳方案.md; do
+for f in README.md docs/00-全景.md docs/08-工程闭环.md docs/09-组合拳.md docs/14-ECC-Ponytail-最佳方案.md; do
   if [ -f "$ROOT/$f" ]; then doc_count=$((doc_count + 1)); else fail_check "缺少文档: $f"; fi
 done
 [ "$doc_count" -eq 5 ] && pass "核心文档齐全"
