@@ -311,6 +311,12 @@ install_stack() {
     die "缺少内置模块 modules/ai-agent-stack；请重新克隆仓库"
   fi
 
+  # 非 macOS 的完整安装由 ai-agent-stack 拒绝；dry-run 只展示配置层即可。
+  if [ "$DRY_RUN" = "1" ] && [ "$(uname -s)" != "Darwin" ]; then
+    dim "[dry-run] 非 macOS：跳过 ai-agent-stack 完整安装预检"
+    return 0
+  fi
+
   local args=(--no-terminal)
   [ "$STACK_FULL" = "1" ] && args+=(--full)
   [ "$STACK_CONFIG_ONLY" = "1" ] && args+=(--config-only)

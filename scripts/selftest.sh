@@ -71,7 +71,7 @@ echo "== 3. dry-run 不写配置 =="
 DRY="$TMP/dry-home"
 mkdir -p "$DRY"
 if ( export AI_WORKSTATION_TARGET_HOME="$DRY" AI_WORKSTATION_STATE_HOME="$TMP/dry-state"; \
-     bash "$ROOT/bootstrap.sh" --dry-run --yes --no-terminal ) >"$TMP/dry.log" 2>&1; then
+     bash "$ROOT/bootstrap.sh" --config-only --dry-run --yes --no-terminal ) >"$TMP/dry.log" 2>&1; then
   ok "dry-run 执行成功"
 else
   bad "dry-run 执行失败"
