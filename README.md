@@ -79,7 +79,7 @@ flowchart TB
 
 | 模块 | 来源 | 负责 | 入口 |
 |---|---|---|---|
-| 控制台 | [terminal-setup](https://github.com/webxiongda/terminal-setup) | Zsh / Starship / eza / bat / fd / rg / fzf / zoxide / lazygit / delta | `modules/terminal-setup` |
+| 控制台 | [terminal-setup](modules/terminal-setup)（内置） | Zsh / Starship / eza / bat / fd / rg / fzf / zoxide / lazygit / delta | `modules/terminal-setup` |
 | Agent 运行时 | [ai-agent-stack](https://github.com/webxiongda/ai-agent-stack) | OpenCode V2 / 规则 / 68 Skills / 18 子代理 / 6 MCP / 跨 Agent 软链 | `modules/ai-agent-stack` |
 | 工程增强 | [ECC](https://github.com/affaan-m/ECC) | 精选 12 Skills / 10 Agents / 10 Commands / AgentShield | `modules/ECC` |
 | 编码节制 | [Ponytail](https://github.com/DietrichGebert/ponytail) | 最小改动 / review / audit / debt / task-to-PR | `modules/ponytail` |
@@ -327,7 +327,7 @@ OpenCode 里的工程增强：
 
 ## 致谢与许可
 
-- [terminal-setup](https://github.com/webxiongda/terminal-setup) · MIT
+- [terminal-setup](modules/terminal-setup)（本仓库内置）· MIT
 - [ai-agent-stack](https://github.com/webxiongda/ai-agent-stack) · MIT
 - [ECC](https://github.com/affaan-m/ECC) · MIT（精选适配）
 - [Ponytail](https://github.com/DietrichGebert/ponytail) · MIT

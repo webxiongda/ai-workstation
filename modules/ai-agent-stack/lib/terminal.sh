@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# 终端 / 控制台环境：调用 terminal-setup（https://github.com/webxiongda/terminal-setup）
+# 终端 / 控制台环境：调用 terminal-setup（优先用 ai-workstation 内置的 modules/terminal-setup，MIT）
 #
 # 这层只负责「看起来舒服、命令顺手」：Zsh、Starship、eza/bat/fd/rg、fzf、zoxide、
 # lazygit、delta、字体等。它不碰 OpenCode 的规则 / Skills / MCP。
@@ -7,8 +7,14 @@
 # 重要顺序：terminal-setup 会重写 ~/.zshrc（先备份），所以必须在 deploy_config
 # 之前运行；之后 ai-agent-stack 再往 ~/.zshrc 追加自己的集成块。
 
-TERMINAL_REPO="${TERMINAL_REPO:-https://github.com/webxiongda/terminal-setup.git}"
-TERMINAL_DIR="${TERMINAL_SETUP_DIR:-$AI_STACK_HOME/vendor/terminal-setup}"
+# 上游 webxiongda/terminal-setup 已删除：默认用同级内置模块；仅在显式设置 TERMINAL_REPO 时才 git clone。
+TERMINAL_BUNDLED_DIR="$(cd "$REPO_ROOT/.." 2>/dev/null && pwd)/terminal-setup"
+TERMINAL_REPO="${TERMINAL_REPO:-}"
+if [ -z "${TERMINAL_SETUP_DIR:-}" ] && [ -f "$TERMINAL_BUNDLED_DIR/setup.sh" ]; then
+  TERMINAL_DIR="$TERMINAL_BUNDLED_DIR"
+else
+  TERMINAL_DIR="${TERMINAL_SETUP_DIR:-$AI_STACK_HOME/vendor/terminal-setup}"
+fi
 
 terminal_stack_present() {
   [ -f "$TERMINAL_DIR/setup.sh" ] && [ -d "$TERMINAL_DIR/configs" ]
@@ -23,6 +29,7 @@ ensure_terminal_setup() {
     dim "[dry-run] git clone --depth 1 $TERMINAL_REPO $TERMINAL_DIR"
     return 0
   fi
+  [ -n "$TERMINAL_REPO" ] || die "找不到 terminal-setup：$TERMINAL_DIR 不存在；请用 ai-workstation 的 modules/terminal-setup，或设置 TERMINAL_SETUP_DIR / TERMINAL_REPO"
   have git || die "缺少 git，无法获取 terminal-setup"
   mkdir -p "$(dirname "$TERMINAL_DIR")"
   info "获取 terminal-setup：$TERMINAL_REPO"

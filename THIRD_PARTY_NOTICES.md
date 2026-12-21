@@ -4,7 +4,7 @@
 
 | 模块 | 上游 | 许可证 | 快照 / 说明 |
 |---|---|---|---|
-| terminal-setup | https://github.com/webxiongda/terminal-setup | MIT | `19c69de`；仅保留 macOS / 常规安装所需文件，Linux 捆绑二进制与字体未内置 |
+| terminal-setup | [`modules/terminal-setup`](modules/terminal-setup)（本仓库内置；上游仓库已删除） | MIT | `19c69de`；仅保留 macOS / 常规安装所需文件，Linux 捆绑二进制与字体未内置 |
 | ai-agent-stack | https://github.com/webxiongda/ai-agent-stack | MIT | `58d50cc`；完整安装脚本、payload、文档 |
 | ECC | https://github.com/affaan-m/ECC | MIT | `bf100d56`；精选 12 Skills / 10 Agents / 10 Commands / 4 Rule Packs |
 | Ponytail | https://github.com/DietrichGebert/ponytail | MIT | `c018488`；OpenCode 插件、hooks、skills、AGENTS.md |
