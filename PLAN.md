@@ -14,7 +14,8 @@
 | ECC 精选 12/10/10 | ✅ 完成 | `--integrations-only` + selftest |
 | Ponytail 常驻插件 | ✅ 完成 | `opencode.json` 插件注册 + selftest |
 | AgentShield 包装 | ✅ 完成 | `scripts/security-scan.sh` + 假 agentshield 测试 |
-| 仓库自测 | ✅ 完成 | `scripts/selftest.sh`：PASS 51 / FAIL 0 |
+| 仓库自测 | ✅ 完成 | `scripts/selftest.sh`：PASS 52 / FAIL 0 |
+| 端到端验收 | ✅ 完成 | `scripts/e2e.sh --no-smoke`：PASS 70 / FAIL 0 / SKIP 1（本机） |
 | 全量验证 | ✅ 完成 | `./verify.sh`：PASS 25 / WARN 0 / FAIL 0 |
 | CI（shellcheck + selftest） | ✅ 完成 | GitHub Actions |
 | 内置模块快照 | ✅ 完成 | `modules/*/UPSTREAM.md` |

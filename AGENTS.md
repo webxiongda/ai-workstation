@@ -40,10 +40,11 @@ AI_WORKSTATION_STATE_HOME=/tmp/ws-state \
 ## 3. 交付前必须跑
 
 ```bash
-bash -n bootstrap.sh verify.sh scripts/*.sh
-shellcheck -S error -x bootstrap.sh verify.sh scripts/*.sh   # 已安装时
+bash -n bootstrap.sh verify.sh lib/*.sh scripts/*.sh
+shellcheck -S error -x bootstrap.sh verify.sh lib/*.sh scripts/*.sh   # 已安装时
 ./scripts/selftest.sh
 ./verify.sh --static
+./scripts/e2e.sh --no-smoke   # 改安装 / 卸载逻辑时
 ```
 
 - 任何一项失败，不得声称「完成」；

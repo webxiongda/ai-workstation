@@ -148,6 +148,7 @@ cd ai-workstation
 ./verify.sh --integrations-only # 只查 ECC / Ponytail
 ./verify.sh --static            # 不依赖已安装 CLI
 ./scripts/selftest.sh           # 仓库自测（正例 + 反例）
+./scripts/e2e.sh --no-smoke     # 临时 HOME 端到端验收（安装 / 幂等 / 卸载）
 ```
 
 看到 `PASS` 且没有 `FAIL` 就说明装好了。`WARN` 通常是可选服务没登录（飞书、GitHub、Magpie）。
@@ -221,6 +222,7 @@ ai-workstation/
 │   └── integrations/ecc/     # ECC 精选清单 / 纪律 / 说明
 ├── scripts/
 │   ├── selftest.sh           # 仓库自测（正例 + 反例）
+│   ├── e2e.sh                # 端到端验收（临时 HOME）
 │   ├── check-secrets.sh      # 凭据扫描
 │   ├── install-integrations.py # OpenCode V2 适配器
 │   └── security-scan.sh      # AgentShield 包装
