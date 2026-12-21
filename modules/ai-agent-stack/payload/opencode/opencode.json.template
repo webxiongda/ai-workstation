@@ -24,6 +24,19 @@
             "reasoningEffort": "max"
           },
           "variants": []
+        },
+        "commandcode-plan/deepseek/deepseek-v4.1-flash-ultrafast": {
+          "settings": {
+            "reasoningEffort": "max"
+          },
+          "variants": [
+            {
+              "id": "max",
+              "settings": {
+                "reasoningEffort": "max"
+              }
+            }
+          ]
         }
       },
       "name": "magpie",
