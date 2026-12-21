@@ -71,7 +71,7 @@ cd ai-agent-stack
 ```
 
 终端环境是 `--with-terminal` 显式开启的可选层：它会调用
-[terminal-setup](https://github.com/webxiongda/terminal-setup)，部署 Zsh + Starship +
+[terminal-setup](../terminal-setup/README_CN.md)，部署 Zsh + Starship +
 eza/bat/fd/rg + fzf + zoxide + lazygit + delta。所有被覆盖的文件都会先备份。
 
 如果只想同步规则 / Skills / MCP 配置，不装任何软件：
