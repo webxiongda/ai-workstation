@@ -2,6 +2,7 @@ customKeymaps = { "custom.vscodemac" = { name = "VSCodeMac", overrides = { "buil
 keymap = { macos = "custom.vscodemac" }
 [appearance]
 locale = "zh"
+theme = "dark-hc"
 
 [general]
 confirmExit = false
@@ -21,4 +22,4 @@ fontSize = 14
 addedJdks = ["__HOME__/Library/Java/JavaVirtualMachines/ms-21.0.12.1/Contents/Home", "/opt/homebrew/Cellar/openjdk@11/11.0.32.1/libexec/openjdk.jdk/Contents/Home"]
 
 [notifications]
-muted = [{ id = "app.settingsImport", title = "Settings imported", verbatim = false }]
+muted = [{ id = "app.cli", title = "openidea 命令已安装", verbatim = false }, { id = "app.settingsImport", title = "Settings imported", verbatim = false }]
