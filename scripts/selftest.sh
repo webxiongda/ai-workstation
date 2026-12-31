@@ -23,12 +23,16 @@ assert_not_exists() { if [ ! -e "$1" ]; then ok "不存在（符合预期）: ${
 
 scan_repo() {
   local pattern="$1"
-  # 只扫本仓库自有文件；modules/ 是内置上游快照，由各自上游负责。
+  # 扫本仓库自有文件 + 本仓库维护的模块（mac-setup / ai-profile / ide-config）；
+  # 其余 modules/ 是内置上游快照，由各自上游负责。
   if command -v rg >/dev/null 2>&1; then
     rg -n -I --hidden -e "$pattern" "$ROOT" \
-      -g '!.git' -g '!.git/**' -g '!node_modules/**' -g '!modules/**' 2>/dev/null
+      -g '!.git' -g '!.git/**' -g '!node_modules/**' \
+      -g '!modules/terminal-setup/**' -g '!modules/ai-agent-stack/**' -g '!modules/ECC/**' -g '!modules/ponytail/**' 2>/dev/null
   else
-    find "$ROOT" -type f ! -path '*/.git/*' ! -path '*/node_modules/*' ! -path '*/modules/*' -print0 \
+    find "$ROOT" -type f ! -path '*/.git/*' ! -path '*/node_modules/*' \
+      ! -path '*/modules/terminal-setup/*' ! -path '*/modules/ai-agent-stack/*' \
+      ! -path '*/modules/ECC/*' ! -path '*/modules/ponytail/*' -print0 \
       | xargs -0 grep -n -I -E "$pattern" 2>/dev/null
   fi
 }
@@ -43,7 +47,9 @@ for m in ECC ponytail; do
 done
 
 echo "== 1. 脚本语法 =="
-for f in "$ROOT/bootstrap.sh" "$ROOT/verify.sh" "$ROOT"/lib/*.sh "$ROOT"/scripts/*.sh; do
+for f in "$ROOT/bootstrap.sh" "$ROOT/verify.sh" "$ROOT/export.sh" "$ROOT"/lib/*.sh "$ROOT"/scripts/*.sh \
+    "$ROOT"/modules/mac-setup/scripts/*.sh "$ROOT"/modules/mac-setup/tests/*.sh \
+    "$ROOT"/modules/ai-profile/scripts/*.sh "$ROOT"/modules/ai-profile/tests/*.sh; do
   [ -f "$f" ] || continue
   if bash -n "$f" 2>/dev/null; then ok "bash -n ${f#$ROOT/}"; else bad "bash -n 失败: ${f#$ROOT/}"; fi
 done
@@ -52,11 +58,21 @@ if python3 -c 'import ast, pathlib, sys; ast.parse(pathlib.Path(sys.argv[1]).rea
 else
   bad "python 语法失败: scripts/install-integrations.py"
 fi
+if python3 -c 'import ast, pathlib, sys; ast.parse(pathlib.Path(sys.argv[1]).read_text())' "$ROOT/modules/ai-profile/scripts/profile.py" 2>/dev/null; then
+  ok "python 语法: modules/ai-profile/scripts/profile.py"
+else
+  bad "python 语法失败: modules/ai-profile/scripts/profile.py"
+fi
 
 echo
 echo "== 2. 帮助与文档 =="
 if bash "$ROOT/bootstrap.sh" --help >/dev/null 2>&1; then ok "bootstrap --help 正常"; else bad "bootstrap --help 失败"; fi
 if bash "$ROOT/verify.sh" --help >/dev/null 2>&1; then ok "verify --help 正常"; else bad "verify --help 失败"; fi
+if bash "$ROOT/export.sh" --help >/dev/null 2>&1; then ok "export --help 正常"; else bad "export --help 失败"; fi
+if bash "$ROOT/export.sh" --only bogus >/dev/null 2>&1; then bad "export --only bogus 竟然被接受"; else ok "export --only 非法值按预期拒绝"; fi
+assert_contains "$ROOT/bootstrap.sh" "--personal-only"
+assert_contains "$ROOT/bootstrap.sh" "--no-personal"
+assert_file "$ROOT/docs/15-换机迁移.md"
 assert_contains "$ROOT/bootstrap.sh" "--terminal-only"
 assert_contains "$ROOT/bootstrap.sh" "--integrations-only"
 assert_file "$ROOT/README.md"
@@ -172,6 +188,23 @@ if [ "$MODULES_OK" = "1" ] && [ "$INTEGRATIONS_OK" = "1" ]; then
   assert_file "$CFG/.config/opencode/agents/ecc-planner.md"
   assert_file "$CFG/.config/opencode/skills/ecc-coding-standards/SKILL.md"
   assert_file "$CFG/.config/opencode/commands/ecc-plan.md"
+  # 个人配置层
+  assert_file "$CFG/.zshrc.local"
+  assert_file "$CFG/.config/starship.toml"
+  assert_file "$CFG/.config/opencode/skills/html-explain/SKILL.md"
+  assert_file "$CFG/.agents/tests/test_global_context.py"
+  assert_contains "$CFG/.config/opencode/AGENTS.md" "{{PRIVATE:"
+  cfg_model="$(python3 -c 'import json,sys;print(json.load(open(sys.argv[1])).get("model",""))' "$CFG/.config/opencode/opencode.json" 2>/dev/null)"
+  if [ -n "$cfg_model" ] && grep -qxF "model: $cfg_model" "$CFG/.config/opencode/agents/ecc-planner.md"; then
+    ok "ECC 子代理 model 与主模型一致"
+  else
+    bad "ECC 子代理 model 与主模型不一致（主模型：${cfg_model:-空}）"
+  fi
+  if grep -rqF -- "__HOME__/" "$CFG/.zshrc" "$CFG/.config/opencode/cli.json" 2>/dev/null; then
+    bad "个人配置里的 __HOME__ 未还原"
+  else
+    ok "个人配置里的 __HOME__ 已还原为目标 HOME"
+  fi
   if AI_WORKSTATION_TARGET_HOME="$CFG" bash "$ROOT/verify.sh" --static >"$TMP/verify-cfg.log" 2>&1; then
     ok "verify --static（临时 HOME）通过"
     tail -1 "$TMP/verify-cfg.log" | sed 's/^/    /'
@@ -253,6 +286,53 @@ elif bash "$ROOT/modules/ide-config/tests/run.sh" >/dev/null 2>&1; then
   ok "modules/ide-config/tests/run.sh 通过"
 else
   bad "modules/ide-config/tests/run.sh 失败"
+fi
+
+echo
+echo "== 8.6 mac-setup 模块 =="
+if [ ! -f "$ROOT/modules/mac-setup/scripts/install.sh" ]; then
+  bad "缺少模块 modules/mac-setup"
+elif [ "$(uname -s)" != "Darwin" ]; then
+  skip "mac-setup 测试依赖 macOS（defaults / stat -f），非 macOS 跳过"
+elif bash "$ROOT/modules/mac-setup/tests/run.sh" >"$TMP/mac-setup.log" 2>&1; then
+  ok "modules/mac-setup/tests/run.sh 通过（$(tail -1 "$TMP/mac-setup.log" | tr -d '\n')）"
+else
+  bad "modules/mac-setup/tests/run.sh 失败"
+  grep FAIL "$TMP/mac-setup.log" | sed -n '1,20p' | sed 's/^/    /'
+fi
+
+echo
+echo "== 8.7 ai-profile 模块 =="
+if [ ! -f "$ROOT/modules/ai-profile/scripts/profile.py" ]; then
+  bad "缺少模块 modules/ai-profile"
+elif bash "$ROOT/modules/ai-profile/tests/run.sh" >"$TMP/ai-profile.log" 2>&1; then
+  ok "modules/ai-profile/tests/run.sh 通过（$(tail -1 "$TMP/ai-profile.log" | tr -d '\n')）"
+else
+  bad "modules/ai-profile/tests/run.sh 失败"
+  grep FAIL "$TMP/ai-profile.log" | sed -n '1,20p' | sed 's/^/    /'
+fi
+
+echo
+echo "== 8.8 个人配置层反例 =="
+if bash "$ROOT/bootstrap.sh" --personal-only --no-personal --dry-run --yes >/dev/null 2>&1; then
+  bad "--personal-only 与 --no-personal 同时使用竟然被接受"
+else
+  ok "--personal-only 与 --no-personal 冲突按预期拒绝"
+fi
+NOP="$TMP/nop-home"
+mkdir -p "$NOP"
+if ( export AI_WORKSTATION_TARGET_HOME="$NOP" AI_WORKSTATION_STATE_HOME="$TMP/nop-state"; \
+     bash "$ROOT/bootstrap.sh" --config-only --no-gui --yes --no-verify --no-personal ) >"$TMP/nop.log" 2>&1; then
+  ok "--no-personal 安装成功"
+else
+  bad "--no-personal 安装失败"
+fi
+assert_not_exists "$NOP/.zshrc.local"
+assert_not_exists "$NOP/.agents/tests"
+if AI_WORKSTATION_TARGET_HOME="$NOP" bash "$ROOT/verify.sh" --personal-only --static >/dev/null 2>&1; then
+  bad "未导入个人配置时 verify --personal-only 竟然通过"
+else
+  ok "未导入个人配置时 verify --personal-only 按预期失败"
 fi
 
 echo

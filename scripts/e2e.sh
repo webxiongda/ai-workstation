@@ -205,6 +205,22 @@ ecc_commands="$(find "$OC/commands" -maxdepth 1 -name 'ecc-*.md' 2>/dev/null | w
 [ "$ecc_agents" -ge 10 ] && ok "ECC Agents: $ecc_agents 个" || bad "ECC Agents 不足: $ecc_agents"
 [ "$ecc_commands" -ge 10 ] && ok "ECC Commands: $ecc_commands 个" || bad "ECC Commands 不足: $ecc_commands"
 
+# 个人配置层（mac-setup / ai-profile / ide-config）
+profile_skills="$(find "$ROOT/modules/ai-profile/opencode/skills" -mindepth 2 -maxdepth 2 -name SKILL.md 2>/dev/null | wc -l | tr -d ' ')"
+personal_missing=0
+for d in "$ROOT/modules/ai-profile/opencode/skills"/*/; do
+  [ -f "$OC/skills/$(basename "$d")/SKILL.md" ] || personal_missing=$((personal_missing + 1))
+done
+[ "$personal_missing" = "0" ] && ok "个人 Skills 全部导入（$profile_skills 个）" || bad "个人 Skills 缺 $personal_missing 个"
+if sed "s#__HOME__/#$T_HOME/#g" "$ROOT/modules/mac-setup/dotfiles/.zshrc" | cmp -s - "$T_HOME/.zshrc"; then
+  ok ".zshrc 与仓库快照一致（HOME 已还原）"
+else
+  bad ".zshrc 与仓库快照不一致"
+fi
+assert_file "$T_HOME/.zshrc.local"
+assert_file "$T_HOME/.agents/tests/test_global_context.py"
+assert_contains "$OC/AGENTS.md" "{{PRIVATE:"
+
 rules=(
   "$T_HOME/.agents/AGENTS.md"
   "$T_HOME/.claude/CLAUDE.md"

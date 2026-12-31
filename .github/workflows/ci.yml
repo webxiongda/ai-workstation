@@ -18,8 +18,8 @@ jobs:
 
       - name: Shell syntax / shellcheck
         run: |
-          bash -n bootstrap.sh verify.sh lib/*.sh scripts/*.sh
-          shellcheck -S error -x bootstrap.sh verify.sh lib/*.sh scripts/*.sh
+          bash -n bootstrap.sh verify.sh export.sh lib/*.sh scripts/*.sh modules/mac-setup/scripts/*.sh modules/ai-profile/scripts/*.sh
+          shellcheck -S error -x bootstrap.sh verify.sh export.sh lib/*.sh scripts/*.sh modules/mac-setup/scripts/*.sh modules/ai-profile/scripts/*.sh
 
   selftest:
     runs-on: ubuntu-latest

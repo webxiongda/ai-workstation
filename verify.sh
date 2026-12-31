@@ -7,6 +7,7 @@
 #   ./verify.sh --terminal-only      # 只查控制台
 #   ./verify.sh --stack-only         # 只查 Agent 运行时 + 工程增强
 #   ./verify.sh --integrations-only  # 只查 ECC / Ponytail
+#   ./verify.sh --personal-only      # 只查个人配置（dotfiles / AI 配置 / 软件清单）
 #   ./verify.sh --deep               # 额外跑 ai-agent-stack 的深度检查
 
 set -euo pipefail
@@ -24,8 +25,9 @@ for arg in "$@"; do
     --terminal-only) MODE="terminal" ;;
     --stack-only) MODE="stack" ;;
     --integrations-only|--enhance-only) MODE="integrations" ;;
+    --personal-only) MODE="personal" ;;
     -h|--help)
-      sed -n '2,11p' "$0" | sed 's/^# //'
+      sed -n '2,12p' "$0" | sed 's/^# //'
       exit 0 ;;
     *) echo "未知参数：$arg" >&2; exit 2 ;;
   esac
@@ -62,7 +64,8 @@ case "$MODE" in
   terminal) needed=(terminal-setup) ;;
   stack)    needed=(ai-agent-stack ECC ponytail) ;;
   integrations) needed=(ECC ponytail) ;;
-  all)      needed=(terminal-setup ai-agent-stack ECC ponytail) ;;
+  personal) needed=(mac-setup ai-profile ide-config) ;;
+  all)      needed=(terminal-setup ai-agent-stack ECC ponytail mac-setup ai-profile ide-config) ;;
 esac
 for m in "${needed[@]}"; do
   if [ -d "$ROOT/modules/$m" ] && [ -n "$(ls -A "$ROOT/modules/$m" 2>/dev/null)" ]; then
@@ -193,6 +196,71 @@ if [ "$MODE" = "all" ] || [ "$MODE" = "stack" ] || [ "$MODE" = "integrations" ];
   fi
 fi
 
+# ---------- 个人配置 ----------
+if [ "$MODE" = "all" ] || [ "$MODE" = "personal" ]; then
+  info "个人配置（mac-setup / ai-profile）"
+  OC="$TARGET_HOME/.config/opencode"
+  personal_issue() {
+    if [ "$MODE" = "personal" ]; then fail_check "$*"; else warn_check "$*"; fi
+  }
+
+  # dotfiles：和仓库快照（还原 HOME 后）逐个比较
+  dot_same=0; dot_diff=""
+  for rel in .zshrc .gitconfig .config/starship.toml .config/ghostty/config; do
+    repo_file="$ROOT/modules/mac-setup/dotfiles/$rel"
+    [ -f "$repo_file" ] || continue
+    if [ -f "$TARGET_HOME/$rel" ] && sed "s#__HOME__/#$TARGET_HOME/#g" "$repo_file" | cmp -s - "$TARGET_HOME/$rel"; then
+      dot_same=$((dot_same + 1))
+    else
+      dot_diff="$dot_diff ~/$rel"
+    fi
+  done
+  if [ -z "$dot_diff" ]; then
+    pass "dotfiles 与仓库一致（$dot_same 个）"
+  else
+    warn_check "dotfiles 与仓库不同：$dot_diff（改过本机就 ./export.sh；要恢复就 ./bootstrap.sh --personal-only --config-only --yes）"
+  fi
+
+  if [ ! -f "$OC/AGENTS.md" ]; then
+    personal_issue "缺少全局规则 $OC/AGENTS.md"
+  elif grep -q '{{PRIVATE:' "$OC/AGENTS.md" 2>/dev/null; then
+    warn_check "全局规则里有未还原的私有值占位符（复制 private.tsv 到 ~/.config/ai-workstation/ 后重跑 --personal-only）"
+  else
+    pass "全局规则已就位，私有值已还原"
+  fi
+
+  if [ -d "$ROOT/modules/ai-profile/opencode/skills" ]; then
+    total=0; missing_skills=""
+    for d in "$ROOT/modules/ai-profile/opencode/skills"/*/; do
+      name="$(basename "$d")"
+      total=$((total + 1))
+      [ -f "$OC/skills/$name/SKILL.md" ] || missing_skills="$missing_skills $name"
+    done
+    if [ -z "$missing_skills" ]; then
+      pass "个人 Skills 齐全（$total 个）"
+    else
+      personal_issue "个人 Skills 缺失：$missing_skills（./bootstrap.sh --personal-only --config-only --yes）"
+    fi
+  fi
+
+  if [ -f "$TARGET_HOME/.agents/tests/test_global_context.py" ]; then
+    pass "全局上下文自测已就位（~/.agents/tests）"
+  else
+    personal_issue "缺少 ~/.agents/tests/test_global_context.py"
+  fi
+
+  if [ "$STATIC" != "1" ] && have brew && [ -f "$ROOT/modules/mac-setup/Brewfile" ]; then
+    formula_file="$(mktemp)"
+    grep -vE '^cask ' "$ROOT/modules/mac-setup/Brewfile" > "$formula_file" || true
+    if brew bundle check --no-upgrade --file "$formula_file" >/dev/null 2>&1; then
+      pass "Brewfile 的 formula 已全部安装"
+    else
+      warn_check "Brewfile 有未安装的 formula（./modules/mac-setup/scripts/install.sh --no-casks）"
+    fi
+    rm -f "$formula_file"
+  fi
+fi
+
 # ---------- 文档与安全 ----------
 info "仓库"
 doc_count=0
@@ -202,7 +270,8 @@ done
 [ "$doc_count" -eq 5 ] && pass "核心文档齐全"
 
 secret_paths=("$ROOT/bootstrap.sh" "$ROOT/verify.sh" "$ROOT/README.md" "$ROOT/AGENTS.md" \
-  "$ROOT/PLAN.md" "$ROOT/CONTRIBUTING.md" "$ROOT/docs" "$ROOT/scripts" "$ROOT/payload" "$ROOT/lib")
+  "$ROOT/PLAN.md" "$ROOT/CONTRIBUTING.md" "$ROOT/docs" "$ROOT/scripts" "$ROOT/payload" "$ROOT/lib" \
+  "$ROOT/export.sh" "$ROOT/modules/mac-setup" "$ROOT/modules/ai-profile" "$ROOT/modules/ide-config")
 if [ -f "$ROOT/scripts/check-secrets.sh" ] && bash "$ROOT/scripts/check-secrets.sh" "${secret_paths[@]}" >/dev/null 2>&1; then
   pass "仓库未发现常见明文凭据"
 else

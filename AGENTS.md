@@ -7,19 +7,22 @@
 
 ## 1. 仓库定位
 
-`ai-workstation` 是**聚合编排层**，不是三个项目的复制品：
+`ai-workstation` 是**换机搬家仓库**：上游快照（通用工作台）+ 本仓库维护的个人配置（`export.sh` 备份、`bootstrap.sh` 导入）。
 
 | 目录 | 是什么 | 能不能直接改 |
 |---|---|---|
 | `modules/terminal-setup` | 内置源码快照 | ❌ 不改；从上游更新快照 |
 | `modules/ai-agent-stack` | 内置源码快照 | ❌ 不改；从上游更新快照 |
 | `modules/ECC` | 内置源码快照 | ❌ 不改；从上游更新快照 |
-| `modules/ide-config` | 本仓库维护的可选模块（原 mac-ide-config 已并入，无上游） | ✅ 可改；改后跑 `modules/ide-config/tests/run.sh` |
+| `modules/ide-config` | 本仓库维护：VSCode / OpenIDEA（原 mac-ide-config 已并入） | ✅ 可改；改后跑 `modules/ide-config/tests/run.sh` |
+| `modules/mac-setup` | 本仓库维护：Brewfile / 应用 / 全局工具 / dotfiles（原 mac-setup 已并入） | ✅ 脚本可改；清单与 dotfiles 由 `./export.sh` 生成，不手改；改后跑 `modules/mac-setup/tests/run.sh` |
+| `modules/ai-profile` | 本仓库维护：全局规则 / 全部 Skills / 子代理 / 个人设置 | ✅ 脚本可改；`opencode/`、`agents-home/`、`manifest.json` 由 `./export.sh` 生成，不手改；改后跑 `modules/ai-profile/tests/run.sh` |
+| `export.sh` | 本仓库编排逻辑（一键备份） | ✅ 可改 |
 | `bootstrap.sh` / `verify.sh` | 本仓库编排逻辑 | ✅ 可改 |
 | `docs/` / `README.md` | 本仓库指南 | ✅ 可改 |
 | `payload/` | 本仓库自己的模板 / 桥接 | ✅ 可改 |
 
-**铁律：除 `modules/ide-config` 外，不要直接编辑 `modules/` 里的文件。**
+**铁律：除 `modules/ide-config`、`modules/mac-setup`、`modules/ai-profile` 外，不要直接编辑 `modules/` 里的文件。**
 需要改上游时，去上游仓库改、提交、推送，再回本仓库更新源码快照。
 
 ---
@@ -41,12 +44,14 @@ AI_WORKSTATION_STATE_HOME=/tmp/ws-state \
 ## 3. 交付前必须跑
 
 ```bash
-bash -n bootstrap.sh verify.sh lib/*.sh scripts/*.sh
-shellcheck -S error -x bootstrap.sh verify.sh lib/*.sh scripts/*.sh   # 已安装时
+bash -n bootstrap.sh verify.sh export.sh lib/*.sh scripts/*.sh modules/mac-setup/scripts/*.sh modules/ai-profile/scripts/*.sh
+shellcheck -S error -x bootstrap.sh verify.sh export.sh lib/*.sh scripts/*.sh modules/mac-setup/scripts/*.sh modules/ai-profile/scripts/*.sh   # 已安装时
 ./scripts/selftest.sh
 ./verify.sh --static
 ./scripts/e2e.sh --no-smoke   # 改安装 / 卸载逻辑时
 ./modules/ide-config/tests/run.sh   # 改 ide-config 时（selftest 在 macOS 上也会跑它）
+./modules/mac-setup/tests/run.sh    # 改 mac-setup 时（selftest 在 macOS 上也会跑它）
+./modules/ai-profile/tests/run.sh   # 改 ai-profile 时（selftest 总会跑它）
 ```
 
 - 任何一项失败，不得声称「完成」；
@@ -71,7 +76,7 @@ shellcheck -S error -x bootstrap.sh verify.sh lib/*.sh scripts/*.sh   # 已安�
 | 禁止 | 正确做法 |
 |---|---|
 | 把密码 / Token / 私钥写进仓库 | 环境变量 / keychain / `{env:NAME}` |
-| 把个人 IP / chat_id / 服务器写进文档 | 占位符；个人值放 `AGENTS.local.md` |
+| 把个人 IP / chat_id / 服务器写进文档 | 占位符；个人值放本机 `~/.config/ai-workstation/private.tsv`（`export.sh` 自动替换为 `{{PRIVATE:KEY}}`） |
 | 直接改 `modules/` 内容 | 从上游更新快照 |
 | 在仓库里放 `.env` | 放本机，仓库只放 `.env.example` |
 
