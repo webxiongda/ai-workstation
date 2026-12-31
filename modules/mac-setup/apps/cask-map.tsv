@@ -1,0 +1,21 @@
+# bundle_id<TAB>cask 令牌
+# 只写能用 `brew install --cask` 还原的应用；不在表里的应用会进 manual-apps.md。
+com.google.Chrome	google-chrome
+com.tencent.xinWeChat	wechat
+com.tdesktop.Telegram	telegram
+abnerworks.Typora	typora
+com.raycast.macos	raycast
+com.knollsoft.Rectangle	rectangle
+com.lwouis.alt-tab-macos	alt-tab
+com.caldis.Mos	mos
+com.runjuu.Input-Source-Pro	input-source-pro
+com.baidu.BaiduNetdisk-mac	baidunetdisk
+com.github.Electron	wechatwebdevtools
+com.jetbrains.intellij	intellij-idea
+com.mitchellh.ghostty	ghostty
+io.github.clash-verge-rev.clash-verge-rev	clash-verge-rev
+com.depthpicture.PixPin	pixpin
+com.netease.macmail	mailmaster
+com.yetone.magpie	magpie
+com.netease.uuremote	uuremote
+com.stablyai.orca	stablyai/orca/orca

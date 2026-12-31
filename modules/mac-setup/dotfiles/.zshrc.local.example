@@ -1,0 +1,55 @@
+#!/bin/zsh
+# ─── 本机自定义配置（模板）────────────────────────────────────────────
+# 这个文件被 ~/.zshrc 末尾 source，且不会被 mac-setup 的 install.sh 覆盖。
+# 机器相关的东西放这里：代理端口、keychain 读取、外置盘路径。
+# 新机器首次运行 ai-workstation 的 bootstrap.sh 时自动复制为 ~/.zshrc.local。
+
+# ─── 代理端口（Clash / Mihomo mixed 口）───────────────────────────────
+# 实现见 ~/.zshrc 的 proxy-on / proxy-off / proxy-status，这里只覆盖端口
+export PROXY_PORT=7897
+
+# 启动时自动探测：代理在跑就自动开，没跑就保持直连
+if nc -z "${PROXY_HOST:-127.0.0.1}" "$PROXY_PORT" 2>/dev/null; then
+    proxy-on >/dev/null
+fi
+
+# ─── opencode ───────────────────────────────────────────────────────
+alias oc='opencode'
+
+# ─── 飞书 / Lark 目录配置（供 feishu / lark-* skills 使用）────────────
+# token 从飞书 URL / 知识库设置里取，只放本机，不进 Git。
+# 例：https://xxx.feishu.cn/wiki/<SPACE_ID>  /drive/folder/<FOLDER_TOKEN>
+export LARK_FEISHU_NOTE_FOLDER_TOKEN=""
+export LARK_FEISHU_NOTE_FOLDER_NAME="个人笔记"
+export LARK_FEISHU_JAVA_FOLDER_TOKEN=""
+export LARK_FEISHU_JAVA_FOLDER_NAME="Java项目"
+export LARK_FEISHU_FRONTEND_FOLDER_TOKEN=""
+export LARK_FEISHU_FRONTEND_FOLDER_NAME="前端"
+export LARK_FEISHU_AI_FOLDER_TOKEN=""
+export LARK_FEISHU_AI_FOLDER_NAME="AI学习"
+export LARK_FEISHU_WIKI_SPACE_ID=""
+export LARK_FEISHU_WIKI_SPACE_NAME="个人笔记"
+export LARK_FEISHU_APP_ID=""
+
+# ─── 阿里云 AccessKey（从 keychain 读，终端与文件里不出现明文）──────────
+# 先存两条 keychain：
+#   security add-generic-password -a aliyun -s aliyun-accesskey-id -w
+#   security add-generic-password -a aliyun -s aliyun-accesskey -w
+if security find-generic-password -s aliyun-accesskey-id >/dev/null 2>&1; then
+    export ALIBABA_CLOUD_ACCESS_KEY_ID="$(security find-generic-password -s aliyun-accesskey-id -w 2>/dev/null)"
+    export ALIBABA_CLOUD_ACCESS_KEY_SECRET="$(security find-generic-password -s aliyun-accesskey -w 2>/dev/null)"
+    export ALICLOUD_ACCESS_KEY="$ALIBABA_CLOUD_ACCESS_KEY_ID"
+    export ALICLOUD_SECRET_KEY="$ALIBABA_CLOUD_ACCESS_KEY_SECRET"
+    export ALIBABA_CLOUD_REGION_ID="cn-beijing"
+fi
+
+# 需要明文时手动取，不预先摊到环境里
+ak() { security find-generic-password -s aliyun-accesskey -w; }
+akid() { security find-generic-password -s aliyun-accesskey-id -w; }
+
+# ─── 外置高速数据盘路径绑定（按需启用）────────────────────────────────
+if [[ -d "/Volumes/ExtData" ]]; then
+    export EXTDATA_PATH="/Volumes/ExtData"
+    export OLLAMA_MODELS="/Volumes/ExtData/models/ollama"
+    export HF_HOME="/Volumes/ExtData/models/huggingface"
+fi

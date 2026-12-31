@@ -1,0 +1,4 @@
+@larksuite/cli
+@modelcontextprotocol/server-memory
+@playwright/mcp
+chrome-devtools-mcp

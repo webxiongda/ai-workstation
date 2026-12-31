@@ -1,0 +1,29 @@
+name	version	bundle_id	cask
+BaiduNetdisk_mac	8.11.2	com.baidu.BaiduNetdisk-mac	baidunetdisk
+Clash Verge	2.6.0	io.github.clash-verge-rev.clash-verge-rev	clash-verge-rev
+CuaDriver	0.73.7	com.trycua.driver	-
+GarageBand	10.4.14	com.apple.garageband10	-
+Ghostty	1.4.0	com.mitchellh.ghostty	ghostty
+Google Chrome	158.0.8127.108	com.google.Chrome	google-chrome
+Input Source Pro	2.14.0	com.runjuu.Input-Source-Pro	input-source-pro
+Keynote Creator Studio	16.0	com.apple.Keynote	-
+MailMaster	5.7.3	com.netease.macmail	mailmaster
+Mole	1.26.0	com.tw93.MoleApp	-
+Mos	4.2.1	com.caldis.Mos	mos
+Numbers Creator Studio	16.0	com.apple.Numbers	-
+OpenIDEA	0.1.64	ai.l0ng.openidea	-
+Orca	1.4.324	com.stablyai.orca	stablyai/orca/orca
+Pages Creator Studio	16.0	com.apple.Pages	-
+Raycast	2.18.1.0	com.raycast.macos	raycast
+Rectangle	2.0	com.knollsoft.Rectangle	rectangle
+Safari	27.3	com.apple.Safari	-
+Telegram	7.5.4	com.tdesktop.Telegram	telegram
+UURemote	4.53.1	com.netease.uuremote	uuremote
+WeChat	4.2.2	com.tencent.xinWeChat	wechat
+capcap	1.7.23	cn.skyrin.capcap	-
+ego lite	0.6.6.32	com.citrolabs.ego.lite	-
+iMovie	10.4.4	com.apple.iMovieApp	-
+magpie	0.1.7860	com.yetone.magpie	magpie
+wechatwebdevtools	36.6.0	com.github.Electron	wechatwebdevtools
+汽水音乐	3.9.0	com.soda.music	-
+Claude Code URL Handler	-	com.anthropic.claude-code-url-handler	-

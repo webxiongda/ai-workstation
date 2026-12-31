@@ -1,0 +1,238 @@
+# ====================== Ghostty 高级开发工程师终极配置 ======================
+# 适用：macOS (Apple Silicon) + Ghostty 1.3+ + Zsh / Starship / Tmux / Neovim / AI CLI
+# 字体：Maple Mono NF CN Light (正文 300 / 加粗 500) | 主题：Catppuccin 自动明暗切换
+# 重载配置：Cmd + Shift + ,  | 命令面板：Cmd + Shift + P | 下拉终端：Ctrl + `
+# 修饰键说明：super = ⌘ Command | alt = ⌥ Option | ctrl = ⌃ Control | shift = ⇧ Shift
+# ==========================================================================
+
+# --- 1. Typography (字体与排版渲染) ---
+font-family = "Maple Mono NF CN"
+font-size = 14
+# 正文用 Light(300)：比默认 Regular(400) 细一档，5K Retina 下笔画干净、不糊
+# 想换粗细就改这两行，存盘后 Cmd+Shift+, 重载即可（无需重启）：
+#   更细：font-style = ExtraLight    font-style-bold = Regular
+#   回默认：font-style = Regular     font-style-bold = SemiBold
+#   更粗：font-style = Medium        font-style-bold = Bold
+font-style = Light
+# 加粗降一档到 Medium(500)：只有真正需要强调的地方才加粗，避免满屏粗体压迫感
+font-style-bold = Medium
+font-style-italic = Light Italic
+font-style-bold-italic = Medium Italic
+# 关闭 CoreText 字体平滑（即「合成加粗」）。这是之前「全屏文字发胖」的主因：
+# 它会给每个字形描边加厚，在 Retina 屏上完全不需要，关掉后文字立刻变细变清爽。
+font-thicken = false
+# 启用编程连字 (Ligatures: -> => != === ::)
+font-feature = calt
+adjust-cell-height = 2
+# Unicode 标准宽字符计算，防止中日文、Nerd Font 图标与表格错位
+grapheme-width-method = unicode
+
+# --- 2. Theme & Colors (主题与视觉对比度) ---
+theme = "light:Catppuccin Latte,dark:Catppuccin Mocha"
+# 保证最低对比度，防止暗色/亮色背景下的注释文字过暗难以辨认
+minimum-contrast = 1.1
+
+# --- 3. Window & Appearance (窗口、毛玻璃与分屏视觉) ---
+# 细体字在毛玻璃上更容易糊，背景调实一点（0.88 → 0.92），文字边缘更锐利
+background-opacity = 0.92
+background-blur = 30
+# 失焦分屏略暗，但保留可读性（细体本身对比度偏低，不宜调太暗）
+unfocused-split-opacity = 0.8
+macos-titlebar-style = transparent
+macos-titlebar-proxy-icon = hidden
+window-padding-x = 12
+window-padding-y = 10
+window-padding-balance = true
+window-save-state = always
+window-theme = auto
+window-inherit-working-directory = true
+tab-inherit-working-directory = true
+split-inherit-working-directory = true
+# 误关标签页/分屏后 10 秒内可通过 Cmd+Shift+T 撤销恢复
+undo-timeout = 10s
+# 有前台进程运行时关闭窗口弹确认，纯空闲 Shell 直接秒关
+confirm-close-surface = true
+
+# --- 4. macOS Keyboard & Option-as-Alt (终端生产力关键项) ---
+# 将 Option 键映射为标准 Alt/Meta，确保 fzf (Alt+C)、Zsh/Emacs 快捷键、Neovim/Tmux 正常生效
+macos-option-as-alt = true
+
+# --- 5. Cursor (光标交互) ---
+cursor-style = bar
+cursor-style-blink = true
+cursor-opacity = 0.9
+# 支持 Option + 鼠标点击直接移动命令行内的光标位置
+cursor-click-to-move = true
+
+# --- 6. Mouse, Scrollback & Links (鼠标、回滚缓冲与链接) ---
+mouse-hide-while-typing = true
+copy-on-select = clipboard
+# 50MB 超大回滚缓冲区，轻松应对海量服务日志与编译输出
+scrollback-limit = 50000000
+link-url = true
+link-previews = true
+
+# --- 7. Clipboard & Security (剪贴板与远程 OSC52 支持) ---
+# 允许远程 SSH / Tmux / Neovim / Yazi 通过 OSC 52 直接读写系统剪贴板
+clipboard-read = allow
+clipboard-write = allow
+clipboard-trim-trailing-spaces = true
+clipboard-paste-protection = true
+clipboard-paste-bracketed-safe = true
+
+# --- 8. Shell Integration & Remote SSH (Shell 深度集成与远程防踩坑) ---
+shell-integration = zsh
+# 开启 ssh-env 与 ssh-terminfo：SSH 登录远程服务器时自动注入兼容性与 terminfo，
+# 彻底解决远程 Linux 报错 "unknown terminal type: xterm-ghostty"
+shell-integration-features = cursor,sudo,title,ssh-env,ssh-terminfo,path
+
+# --- 9. Long Command Notification (长耗时任务完成通知 - Ghostty 1.3+) ---
+# 当后台/失焦窗口中的编译、测试、部署命令运行超过 10 秒完成时，自动发送系统通知
+notify-on-command-finish = unfocused
+notify-on-command-finish-action = no-bell,notify
+notify-on-command-finish-after = 10s
+
+# --- 10. Quick Terminal (全局下拉式极速终端) ---
+quick-terminal-position = top
+quick-terminal-size = 45%
+quick-terminal-screen = mouse
+quick-terminal-autohide = true
+quick-terminal-animation-duration = 0.15
+quick-terminal-space-behavior = move
+# 全局热键：在任意应用中按 Ctrl + ` 呼出/收起下拉终端（需在系统设置中授予辅助功能权限）
+keybind = global:ctrl+grave_accent=toggle_quick_terminal
+
+# ==========================
+# 一、搜索与命令面板 (Ghostty 1.3+)
+# ==========================
+keybind = super+f=start_search
+keybind = super+g=navigate_search:next
+keybind = super+shift+g=navigate_search:previous
+keybind = super+e=search_selection
+keybind = escape=end_search
+keybind = super+shift+p=toggle_command_palette
+keybind = super+shift+o=toggle_tab_overview
+
+# ==========================
+# 二、分屏 Split 操作
+# ==========================
+keybind = super+d=new_split:right
+keybind = super+shift+d=new_split:down
+keybind = super+shift+enter=toggle_split_zoom
+keybind = super+ctrl+equal=equalize_splits
+
+keybind = super+alt+up=goto_split:up
+keybind = super+alt+down=goto_split:down
+keybind = super+alt+left=goto_split:left
+keybind = super+alt+right=goto_split:right
+keybind = super+left_bracket=goto_split:previous
+keybind = super+right_bracket=goto_split:next
+
+keybind = super+ctrl+up=resize_split:up,10
+keybind = super+ctrl+down=resize_split:down,10
+keybind = super+ctrl+left=resize_split:left,10
+keybind = super+ctrl+right=resize_split:right,10
+
+# ==========================
+# 三、标签页管理与恢复
+# ==========================
+keybind = super+t=new_tab
+keybind = super+shift+t=undo
+keybind = super+shift+left_bracket=previous_tab
+keybind = super+shift+right_bracket=next_tab
+keybind = ctrl+tab=next_tab
+keybind = ctrl+shift+tab=previous_tab
+
+keybind = super+physical:one=goto_tab:1
+keybind = super+physical:two=goto_tab:2
+keybind = super+physical:three=goto_tab:3
+keybind = super+physical:four=goto_tab:4
+keybind = super+physical:five=goto_tab:5
+keybind = super+physical:six=goto_tab:6
+keybind = super+physical:seven=goto_tab:7
+keybind = super+physical:eight=goto_tab:8
+keybind = super+physical:nine=last_tab
+
+# ==========================
+# 四、窗口、关闭与工程防误触
+# ==========================
+keybind = super+n=new_window
+keybind = super+w=close_surface
+keybind = super+alt+w=close_tab:this
+keybind = super+shift+w=close_window
+keybind = super+alt+shift+w=close_all_windows
+keybind = super+q=quit
+# 只读锁（生产环境 SSH 防误操作神器：Cmd + Shift + R 锁定/解锁当前终端输入）
+keybind = super+shift+r=toggle_readonly
+# 窗口置顶（对照文档/监控日志时固定在最前：Cmd + Shift + F）
+keybind = super+shift+f=toggle_window_float_on_top
+# 一键切换背景透明/纯色（看密集报错日志时秒切纯色背景：Cmd + Shift + U）
+keybind = super+shift+u=toggle_background_opacity
+
+# ==========================
+# 五、页面滚动与提示符跳转
+# ==========================
+keybind = super+page_up=scroll_page_up
+keybind = super+page_down=scroll_page_down
+keybind = super+home=scroll_to_top
+keybind = super+end=scroll_to_bottom
+keybind = super+up=jump_to_prompt:-1
+keybind = super+shift+up=jump_to_prompt:-1
+keybind = super+down=jump_to_prompt:1
+keybind = super+shift+down=jump_to_prompt:1
+
+# ==========================
+# 六、字体大小调节
+# ==========================
+keybind = super+equal=increase_font_size:1
+keybind = super+plus=increase_font_size:1
+keybind = super+minus=decrease_font_size:1
+keybind = super+zero=reset_font_size
+
+# ==========================
+# 七、文本选区扩展
+# ==========================
+keybind = shift+up=adjust_selection:up
+keybind = shift+down=adjust_selection:down
+keybind = shift+left=adjust_selection:left
+keybind = shift+right=adjust_selection:right
+keybind = shift+page_up=adjust_selection:page_up
+keybind = shift+page_down=adjust_selection:page_down
+keybind = shift+home=adjust_selection:home
+keybind = shift+end=adjust_selection:end
+
+# ==========================
+# 八、复制 / 粘贴 / 全选
+# ==========================
+keybind = super+a=select_all
+keybind = super+c=copy_to_clipboard
+keybind = super+v=paste_from_clipboard
+keybind = super+shift+v=paste_from_selection
+
+# ==========================
+# 九、配置 / 调试 / 全屏
+# ==========================
+keybind = super+comma=open_config
+keybind = super+shift+comma=reload_config
+keybind = super+alt+i=inspector:toggle
+keybind = super+enter=toggle_fullscreen
+keybind = super+ctrl+f=toggle_fullscreen
+
+# ==========================
+# 十、终端清屏 / 行编辑 / AI CLI 多行输入
+# ==========================
+keybind = super+k=clear_screen
+keybind = alt+left=esc:b
+keybind = alt+right=esc:f
+keybind = super+left=text:\x01
+keybind = super+right=text:\x05
+keybind = super+backspace=text:\x15
+# Shift + Enter 发送换行转义（Claude Code / OpenCode / omp 等终端 AI 工具多行输入）
+keybind = shift+enter=text:\x1b\r
+
+# ==========================
+# 十一、终端屏幕内容快速导出
+# ==========================
+# 将当前屏幕内容导出到临时文件并直接在编辑器打开 / 粘贴路径
+keybind = super+alt+shift+j=write_screen_file:open,plain
+keybind = super+shift+j=write_screen_file:paste,plain
