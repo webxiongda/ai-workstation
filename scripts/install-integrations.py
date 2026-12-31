@@ -170,6 +170,15 @@ class Installer:
             self.link_path(src, self.oc / "skills" / f"ecc-{sid}")
             result["skills"].append(f"ecc-{sid}")
 
+        # 子代理与主模型保持一致（全局自测要求每个 agent 的 model 都等于 opencode.json 的 model）
+        main_model = ""
+        cfg_path = self.oc / "opencode.json"
+        if cfg_path.is_file():
+            try:
+                main_model = str(json.loads(cfg_path.read_text(encoding="utf-8")).get("model") or "")
+            except (json.JSONDecodeError, OSError):
+                main_model = ""
+
         for aid, spec in selection.get("agents", {}).items():
             src = self.ecc_dir / "agents" / f"{aid}.md"
             if not src.is_file():
@@ -179,8 +188,10 @@ class Installer:
             desc = fm.get("description", aid).strip()
             readonly = bool(spec.get("readonly", True))
             title = "ECC " + " ".join(part.capitalize() for part in aid.split("-"))
-            header = [
-                "---",
+            header = ["---"]
+            if main_model:
+                header.append(f"model: {main_model}")
+            header += [
                 f"name: ecc-{aid}",
                 f"description: {json.dumps(f'{title}: {desc}', ensure_ascii=False)}",
                 "mode: subagent",
