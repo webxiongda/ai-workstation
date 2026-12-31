@@ -83,10 +83,12 @@ flowchart TB
 | Agent 运行时 | [ai-agent-stack](https://github.com/webxiongda/ai-agent-stack) | OpenCode V2 / 规则 / 68 Skills / 18 子代理 / 6 MCP / 跨 Agent 软链 | `modules/ai-agent-stack` |
 | 工程增强 | [ECC](https://github.com/affaan-m/ECC) | 精选 12 Skills / 10 Agents / 10 Commands / AgentShield | `modules/ECC` |
 | 编码节制 | [Ponytail](https://github.com/DietrichGebert/ponytail) | 最小改动 / review / audit / debt / task-to-PR | `modules/ponytail` |
+| IDE 配置（可选） | [ide-config](modules/ide-config)（内置，原 mac-ide-config） | VSCode + OpenIDEA 配置备份，新 Mac 一键导入 | `modules/ide-config/bootstrap.sh` |
 
 > 四个模块以 **源码快照** 内置在 `modules/`，一次 clone 即可完整使用，不需要 submodule / 额外权限。
 > 软件清单（Orca / Magpie / ego / Cua / lark-cli）也在本仓库的安装器里，一个命令装完。
 > ECC 只内置工程闭环最常用的 12/10/10，避免 328 Skills 的上下文通胀。
+> `ide-config` 不在 `bootstrap.sh` 里自动执行，需要时单独跑：`./modules/ide-config/bootstrap.sh`（参数见 [它的 README](modules/ide-config/README.md)）。
 
 ---
 
@@ -217,7 +219,8 @@ ai-workstation/
 │   ├── terminal-setup/
 │   ├── ai-agent-stack/
 │   ├── ECC/
-│   └── ponytail/
+│   ├── ponytail/
+│   └── ide-config/           # 可选：VSCode + OpenIDEA 配置
 ├── payload/
 │   └── integrations/ecc/     # ECC 精选清单 / 纪律 / 说明
 ├── scripts/

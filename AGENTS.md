@@ -14,11 +14,12 @@
 | `modules/terminal-setup` | 内置源码快照 | ❌ 不改；从上游更新快照 |
 | `modules/ai-agent-stack` | 内置源码快照 | ❌ 不改；从上游更新快照 |
 | `modules/ECC` | 内置源码快照 | ❌ 不改；从上游更新快照 |
+| `modules/ide-config` | 本仓库维护的可选模块（原 mac-ide-config 已并入，无上游） | ✅ 可改；改后跑 `modules/ide-config/tests/run.sh` |
 | `bootstrap.sh` / `verify.sh` | 本仓库编排逻辑 | ✅ 可改 |
 | `docs/` / `README.md` | 本仓库指南 | ✅ 可改 |
 | `payload/` | 本仓库自己的模板 / 桥接 | ✅ 可改 |
 
-**铁律：不要直接编辑 `modules/` 里的文件。**
+**铁律：除 `modules/ide-config` 外，不要直接编辑 `modules/` 里的文件。**
 需要改上游时，去上游仓库改、提交、推送，再回本仓库更新源码快照。
 
 ---
@@ -45,6 +46,7 @@ shellcheck -S error -x bootstrap.sh verify.sh lib/*.sh scripts/*.sh   # 已安�
 ./scripts/selftest.sh
 ./verify.sh --static
 ./scripts/e2e.sh --no-smoke   # 改安装 / 卸载逻辑时
+./modules/ide-config/tests/run.sh   # 改 ide-config 时（selftest 在 macOS 上也会跑它）
 ```
 
 - 任何一项失败，不得声称「完成」；

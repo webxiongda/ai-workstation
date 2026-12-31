@@ -1,0 +1,68 @@
+{
+  // Place your snippets for vue here. Each snippet is defined under a snippet name and has a prefix, body and
+  // description. The prefix is what is used to trigger the snippet and the body will be expanded and inserted. Possible variables are:
+  // $1, $2 for tab stops, $0 for the final cursor position, and ${1:label}, ${2:another} for placeholders. Placeholders with the
+  // same ids are connected.
+  // Example:
+  "Print to console": {
+    "prefix": "vue2",
+    "body": [
+      "<template>",
+      "<div class='$2'>$5</div>",
+      "</template>",
+      "",
+      "<script>",
+      "",
+      "export default {",
+      "components: {},",
+      "data() {",
+      "return {",
+      "",
+      "};",
+      "},",
+      "computed: {},",
+      "watch: {},",
+      "methods: {",
+      "",
+      "},",
+      "created() {",
+      "",
+      "},",
+      "mounted() {",
+      "",
+      "},",
+      "}",
+      "</script>",
+      "<style lang='scss' scoped>",
+      "//@import url($3); 引入公共css类",
+      "$4",
+      "</style>"
+    ],
+    "description": "Log output to console"
+  },
+  "Print to console": {
+    "prefix": "vue3",
+    "body": [
+      "<template>",
+      "  <div $1></div>",
+      "</template>",
+      "",
+      "<script setup>",
+      "import { ref, reactive, onMounted, watchEffect } from 'vue';",
+      "import { useStore } from 'vuex';",
+      "import { useRoute, useRouter } from 'vue-router';",
+      "const route = useRoute();",
+      "const router = useRouter();",
+      "const data = reactive({})",
+      "onMounted(() => {",
+      "})",
+      "watchEffect(()=>{",
+      "})",
+      "",
+      "</script>",
+      "<style scoped lang='scss'>",
+      "</style>"
+    ],
+    "description": "Log output to console"
+  }
+}

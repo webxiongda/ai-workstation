@@ -244,6 +244,18 @@ else
 fi
 
 echo
+echo "== 8.5 ide-config 模块 =="
+if [ ! -f "$ROOT/modules/ide-config/scripts/install.sh" ]; then
+  bad "缺少内置模块 modules/ide-config"
+elif [ "$(uname -s)" != "Darwin" ]; then
+  skip "ide-config 测试依赖 macOS（stat -f / sed -i ''），非 macOS 跳过"
+elif bash "$ROOT/modules/ide-config/tests/run.sh" >/dev/null 2>&1; then
+  ok "modules/ide-config/tests/run.sh 通过"
+else
+  bad "modules/ide-config/tests/run.sh 失败"
+fi
+
+echo
 echo "== 9. README 文档链接 =="
 missing_link=0
 while IFS= read -r rel; do

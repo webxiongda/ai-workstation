@@ -1,0 +1,44 @@
+<application>
+  <component name="ProjectManager">
+    <defaultProject>
+      <component name="AutoImportSettings">
+        <option name="autoReloadType" value="SELECTIVE" />
+      </component>
+      <component name="InspectionProjectProfileManager">
+        <profile version="1.0">
+          <option name="myName" value="Project Default" />
+        </profile>
+        <version value="1.0" />
+      </component>
+      <component name="KubernetesApiProvider">{}</component>
+      <component name="PropertiesComponent">{
+  &quot;keyToString&quot;: {
+    &quot;settings.editor.selected.configurable&quot;: &quot;preferences.language.and.region&quot;
+  }
+}</component>
+      <component name="WindowStateProjectService">
+        <state x="789" y="252" key="SettingsEditor" timestamp="1793803363986">
+          <screen x="0" y="30" width="2560" height="1410" />
+        </state>
+        <state x="789" y="252" key="SettingsEditor/-1440.-330.1440.2530/0.30.2560.1410" timestamp="1790617501820" />
+        <state x="789" y="252" key="SettingsEditor/0.30.2560.1410/-1440.-372.1440.2530" timestamp="1791219236236" />
+        <state x="789" y="252" key="SettingsEditor/0.30.2560.1410/2560.30.2560.1410/-1440.-457.1440.2530" timestamp="1793803363986" />
+      </component>
+      <component name="masterDetails">
+        <states>
+          <state key="ScopeChooserConfigurable.UI">
+            <settings>
+              <splitter-proportions>
+                <option name="proportions">
+                  <list>
+                    <option value="0.2" />
+                  </list>
+                </option>
+              </splitter-proportions>
+            </settings>
+          </state>
+        </states>
+      </component>
+    </defaultProject>
+  </component>
+</application>

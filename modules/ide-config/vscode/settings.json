@@ -1,0 +1,357 @@
+{
+  // ==========================================
+  // 1. 编辑器基础 & 界面配置
+  // ==========================================
+  "workbench.colorTheme": "One Dark Modern",
+  "workbench.iconTheme": "vscode-icons",
+  "vsicons.dontShowNewVersionMessage": true,
+  "editor.accessibilitySupport": "off",
+  "security.promptForLocalFileProtocolHandling": false,
+
+  // 基础编辑体验
+  "editor.suggestSelection": "first",
+  "editor.stickyScroll.enabled": true,
+  "editor.linkedEditing": true, // 标签自动同步重命名
+  "editor.bracketPairColorization.enabled": true, // 开启双括号着色
+  "editor.guides.bracketPairs": "active", // 活动括号对导线高亮
+
+  // ==========================================
+  // 2. Git 记录悬停配置 (GitLens 极简优化版)
+
+  // 侧边栏（Sidebar）视图配置
+  "gitlens.views.commits.branches.layout": "list",
+  "diffEditor.ignoreTrimWhitespace": true,
+  "diffEditor.renderSideBySide": true,
+
+  // ==========================================
+  // 2. Git 记录配置 (行尾显示 + 悬停提示)
+  // ==========================================
+  // 1. 开启行尾的 Git 提交信息（Current Line Blame）
+  // 光标所在行的行尾会灰字显示该行最后一次提交，格式见下方 gitlens.currentLine.format
+  "gitlens.currentLine.enabled": true,
+
+  // 2. 状态栏底部的 Commit 提示（可以根据喜好决定是否开启）
+  "gitlens.statusBar.enabled": true,
+
+  // 3. 保留并优化“鼠标悬停”提示（这样行尾也有，鼠标移上去看详情也有）
+  "gitlens.hovers.enabled": true,
+  "gitlens.hovers.details": true,
+  "gitlens.hovers.changes": true,
+  "gitlens.hovers.annotations.changes": true,
+  "gitlens.hovers.annotations.details": true,
+  // 悬停范围放大到整行：不必精准移到行尾灰字上，鼠标停在该行任意位置就弹详情卡片
+  "gitlens.hovers.currentLine.over": "line",
+
+  // ==========================================
+  // 3. 语言、小程序及 Taro 开发适配
+  // ==========================================
+  "files.associations": {
+    "*.cjson": "jsonc",
+    "*.wxss": "css",
+    "*.wxs": "javascript",
+  },
+  "emmet.includeLanguages": {
+    "wxml": "html",
+  },
+
+  // ==========================================
+  // 4. 代码格式化与校验 (Prettier & ESLint & Stylelint)
+  // ==========================================
+  // 全局默认格式化工具：Prettier 兜底它支持的所有语言
+  // (js/jsx/ts/tsx/json/jsonc/css/less/scss/html/yaml/md 等)，无需逐语言重复声明
+  "editor.defaultFormatter": "esbenp.prettier-vscode",
+  "editor.formatOnSave": true,
+  "editor.formatOnPaste": false,
+  "files.autoSave": "onFocusChange",
+
+  // 通用换行/空白规范（无 .editorconfig 时的全局默认，与 EditorConfig 插件协作）
+  "files.trimTrailingWhitespace": true,
+  "files.insertFinalNewline": true,
+  "files.trimFinalNewlines": true,
+
+  // 保存时自动修复代码问题
+  "editor.codeActionsOnSave": {
+    "source.fixAll.eslint": "explicit",
+    "source.fixAll.stylelint": "explicit",
+  },
+
+  // Prettier 详细配置 (保持你的代码规范)
+  "prettier.semi": true,
+  "prettier.singleQuote": true,
+  "prettier.trailingComma": "all",
+  "prettier.tabWidth": 2,
+  "prettier.printWidth": 80,
+  "prettier.arrowParens": "always",
+  // 项目存在 .prettierrc/.editorconfig 时优先用项目配置，全局仅作兜底
+  "prettier.useEditorConfig": true,
+
+  // ESLint 校验范围
+  "eslint.validate": [
+    "javascript",
+    "javascriptreact",
+    "typescript",
+    "typescriptreact",
+  ],
+  "eslint.run": "onSave",
+  "eslint.probe": [
+    "javascript",
+    "javascriptreact",
+    "typescript",
+    "typescriptreact",
+  ],
+
+  // Stylelint 校验范围（关闭编辑器自带的 CSS/Less/Scss 基础校验，避免与 Stylelint 冲突波浪线）
+  "stylelint.validate": ["css", "less", "scss"],
+  "css.validate": false,
+  "less.validate": false,
+  "scss.validate": false,
+
+  // 各语言特殊处理（其余语言均由全局 Prettier 兜底，不再逐一声明）
+  // Markdown：保留行尾空格（两空格=硬换行语义），单独指定格式化器
+  "[markdown]": {
+    "editor.defaultFormatter": "esbenp.prettier-vscode",
+    "files.trimTrailingWhitespace": false,
+  },
+  // YAML：缩进敏感，显式绑定 Prettier
+  "[yaml]": { "editor.defaultFormatter": "esbenp.prettier-vscode" },
+
+  // ==========================================
+  // 5. TypeScript / JavaScript 智能配置
+  // ==========================================
+  "typescript.tsdk": "node_modules/typescript/lib",
+  "typescript.preferences.importModuleSpecifier": "non-relative", // 偏好非相对路径导入
+  "typescript.updateImportsOnFileMove.enabled": "always", // 移动文件时自动更新导入路径
+  "javascript.updateImportsOnFileMove.enabled": "always",
+  "typescript.enablePromptUseWorkspaceTsdk": true,
+  // tsserver 内存上限提到 4G：本机 16G，2万+ 文件的 Taro 工程默认 3G 容易触顶后反复 GC 卡顿
+  "typescript.tsserver.maxTsServerMemory": 4096,
+  // 关闭自动类型获取：@types 由项目 package.json 显式管理，避免 tsserver 后台下载探测
+  "typescript.disableAutomaticTypeAcquisition": true,
+  // 大文件语法高亮上限（默认 20MB，降低可避免误开构建产物时卡死）
+  "editor.maxTokenizationLineLength": 2000,
+
+  // ==========================================
+  // 6. 拼写检查配置 (CSpell)
+  // ==========================================
+  "cSpell.language": "en",
+  "cSpell.enableFiletypes": ["typescript", "typescriptreact"],
+  "cSpell.words": [
+    "taro",
+    "tarojs",
+    "mobx",
+    "weapp",
+    "alipay",
+    "mpaas",
+    "wxml",
+    "wxss",
+    "rpx",
+    "unocss",
+    "iconify",
+    "escook",
+    "hbmp",
+    "switchpower",
+    "chaos",
+    "systemCode",
+    "ubt",
+    "harmony",
+  ],
+
+  // ==========================================
+  // 7. 文件管理与搜索过滤
+  // ==========================================
+  // 优雅的文件嵌套（针对 Taro / React 架构深度优化）
+  "explorer.fileNesting.enabled": true,
+  "explorer.fileNesting.expand": false,
+  "explorer.fileNesting.patterns": {
+    "*.tsx": "${capture}.less, ${capture}.config.ts, ${capture}.module.less",
+    "package.json": "package-lock.json, yarn.lock, .npmrc, .nvmrc, .eslintrc*, .prettierrc*, .stylelintrc*, tsconfig*.json",
+  },
+
+  // 资源管理器文件隐藏（隐藏构建产物，避免文件树索引 1.7 万个 js/map）
+  "files.exclude": {
+    "**/.DS_Store": true,
+    "**/dist": true,
+    "**/.temp": true,
+    "**/.swc": true,
+    "**/target": true,
+    "**/.remote-debug": true,
+  },
+
+  // 性能优化：避免监听和索引无关的超大文件夹
+  "files.watcherExclude": {
+    "**/node_modules/**": true,
+    "**/dist/**": true,
+    "**/.remote-debug/**": true,
+    "**/.temp/**": true,
+    "**/.swc/**": true,
+    "**/target/**": true,
+    "**/.git/objects/**": true,
+    "**/.git/subtree-cache/**": true,
+  },
+  "search.exclude": {
+    "**/node_modules": true,
+    "**/dist": true,
+    "**/.temp": true,
+    "**/target": true,
+    "**/*.lock": true,
+    "**/*.map": true,
+    "**/package-lock.json": true,
+  },
+
+  // java-test 0.47 与 redhat.java 1.58 都打包 asm 9.10.1，JDT 启动时报
+  // "A bundle is already installed with the name org.objectweb.asm"；0.46 是 asm 9.9.1，不冲突。
+  // 固定本地版本、不让同步把它拉回 0.47。
+  "settingsSync.ignoredExtensions": ["vscjava.vscode-java-test"],
+  "workbench.settings.applyToAllProfiles": [],
+  // 自定义行尾显示的格式（例如：作者, 多久以前 • Commit内容）
+  "gitlens.currentLine.format": "${author}, ${time^ago} • ${message}",
+  "minapp-vscode.disableAutoConfig": true,
+
+  // ==========================================
+  // 7.1 重量级扩展的扫描范围收敛
+  // ==========================================
+  // i18n-ally：不加限制会全量扫描并常驻监听语言文件，排除依赖与产物目录
+  "i18n-ally.ignoreFiles": ["**/node_modules/**", "**/dist/**", "**/.temp/**"],
+  // import-cost：小体积包不显示，减少每次保存的打包计算
+  "importCost.smallPackageSize": 50,
+  "importCost.mediumPackageSize": 100,
+  // todo-tree：限定扫描范围，默认会遍历整个工作区
+  "todo-tree.filtering.excludeGlobs": [
+    "**/node_modules/**",
+    "**/dist/**",
+    "**/.temp/**",
+    "**/target/**",
+  ],
+  // todo-tree 只在 @vscode/ripgrep 旧路径下找 rg，而 VSCode 1.130 改用了
+  // @vscode/ripgrep-universal，导致「Failed to find vscode-ripgrep」；直接指向 homebrew 的 rg
+  "todo-tree.ripgrep.ripgrep": "/opt/homebrew/bin/rg",
+  // 拼写检查：排除产物与依赖
+  "cSpell.ignorePaths": [
+    "**/node_modules/**",
+    "**/dist/**",
+    "**/.temp/**",
+    "**/package-lock.json",
+    "**/*.map",
+  ],
+
+  // ==========================================
+  // 8. Git 效率增强（内置 Git + GitLens + git-graph，无新增插件）
+  // ==========================================
+  // 内置 Git：自动抓取远端、拉取时先 rebase、推送前同步、smart commit
+  // autofetchPeriod 从 180s 放宽到 600s：多窗口同时开着时每次 fetch 都会起 git 子进程
+  "git.autofetch": true,
+  "git.autofetchPeriod": 600,
+  "git.pruneOnFetch": true,
+  // Git Graph 自动刷新
+  "git-graph.autoRefresh": true,
+  "git.rebaseWhenSync": true,
+  "git.enableSmartCommit": true,
+  "git.confirmSync": false,
+  "git.branchProtection": ["main", "master"],
+  "git.branchProtectionPrompt": "alwaysCommitToNewBranch",
+  "scm.defaultViewMode": "tree",
+
+  // GitLens：精简噪音，保留代码透镜与责任追溯
+  // codeLens 关闭：它会为每个函数/类单独跑 git blame，大文件下是 GitLens 最主要的 CPU 开销来源；
+  // 行尾 blame（currentLine）+ 悬停已覆盖同样的信息需求
+  "gitlens.codeLens.enabled": false,
+  "gitlens.blame.highlight.enabled": true,
+  "gitlens.blame.avatars": false,
+  "gitlens.defaultDateFormat": "YYYY-MM-DD HH:mm",
+  "gitlens.defaultDateShortFormat": "MM-DD",
+  // 参数提示（通用编辑器行为，对 TS/TSX 同样生效）
+  "editor.parameterHints.enabled": true,
+  // 调试配置（JS/TS 调试通用）
+  "debug.onTaskErrors": "showErrors",
+  "explorer.confirmDelete": false,
+  "security.workspace.trust.untrustedFiles": "newWindow",
+  "workbench.editorAssociations": {
+    "*.md": "vscode.markdown.preview.editor",
+  },
+  "workbench.startupEditor": "none",
+  "git.blame.editorDecoration.template": "${subject}, ${authorName} (${authorDateAgo}) (${authorDate})",
+  "gitlens.ai.model": "gitkraken",
+  "gitlens.ai.gitkraken.model": "gemini:gemini-2.5-flash",
+  "vscode-office.editorTheme": "Light",
+  "gitlens.views.scm.grouped.views": {
+    "commits": true,
+    "branches": true,
+    "remotes": true,
+    "stashes": true,
+    "tags": true,
+    "worktrees": true,
+    "contributors": true,
+    "fileHistory": false,
+    "repositories": true,
+    "searchAndCompare": true,
+    "launchpad": false,
+  },
+  "git.ignoreRebaseWarning": true,
+  "git.openRepositoryInParentFolders": "always",
+  "gitlens.graph.details.location": "auto",
+  "editor.language.brackets": [],
+
+  // ==========================================
+  // 9. Java 后端（三件套：redhat.java + java-debug + java-test，无 Spring Pack）
+  // ==========================================
+  // 语言服务器本身跑 JDK 21（redhat.java 1.5x / JDT LS 要求 21+），与项目编译级别解耦
+  "java.jdt.ls.java.home": "/Library/Java/JavaVirtualMachines/jdk-21.jdk/Contents/Home",
+  // 项目编译级别 → 本机 JDK 映射；后端 SOA 仓仍是 Java 8（Corretto），新项目用 17/21
+  "java.configuration.runtimes": [
+    {
+      "name": "JavaSE-1.8",
+      "path": "/Users/xiongkuobiao/Library/Java/JavaVirtualMachines/corretto-1.8.0_512/Contents/Home",
+      "default": false
+    },
+    {
+      "name": "JavaSE-17",
+      "path": "/opt/homebrew/opt/openjdk@17/libexec/openjdk.jdk/Contents/Home",
+      "default": false
+    },
+    {
+      "name": "JavaSE-21",
+      "path": "/Library/Java/JavaVirtualMachines/jdk-21.jdk/Contents/Home",
+      "default": true
+    }
+  ],
+  // 后端只有 Maven，关掉 Gradle 导入扫描（java-pack 里的 Gradle 扩展保持惰性）
+  "java.import.gradle.enabled": false,
+  // 保存时整理 import（默认 false，显式开启，与前端 fixAll 行为对齐）
+  "java.saveActions.organizeImports": true,
+  // import 排序：公司包优先归到 com.hellobike
+  "java.completion.importOrder": [
+    "java",
+    "javax",
+    "com.hellobike",
+    "org",
+    "com",
+  ],
+  // 只索引源码与配置，跳过前端依赖、产物、构建输出（大仓首索引的主要耗来源）
+  "java.import.exclusions": [
+    "**/node_modules/**",
+    "**/.metadata/**",
+    "**/archetype-resources/**",
+    "**/META-INF/maven/**",
+    "**/target/**",
+    "**/dist/**",
+    "**/.git/**",
+  ],
+  // Java 必须由 redhat.java 格式化：Prettier 无 Java 解析器，不能吃全局默认
+  "[java]": {
+    "editor.defaultFormatter": "redhat.java",
+  },
+  "redhat.telemetry.enabled": true,
+  "workbench.secondarySideBar.defaultVisibility": "hidden",
+  "chat.persistentProgressVerbosity": "compact",
+  "window.confirmSaveUntitledWorkspace": false,
+  // ==========================================
+  // "editor.quickSuggestions": {
+  //   "other": "off",
+  //   "comments": "off",
+  //   "strings": "off",
+  // },
+  // "editor.suggestOnTriggerCharacters": false,
+  // "editor.inlineSuggest.enabled": false,
+  // "editor.parameterHints.enabled": false,
+  // =============================================
+}

@@ -35,6 +35,7 @@
 - [x] 私有 GitHub 仓库
 - [x] ECC 精选 + Ponytail 常驻插件 + AgentShield
 - [x] 本机安装 ECC 精选 + Ponytail，并跑通 `verify.sh` / `selftest.sh`
+- [x] 并入 mac-ide-config 为 `modules/ide-config`（可选模块，2026-12-31）
 - [ ] 新机 / 虚拟机跑一次全量 GUI 安装（当前只在本机验证了已有 GUI 状态）
 
 ---
