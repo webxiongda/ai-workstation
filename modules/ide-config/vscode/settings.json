@@ -318,11 +318,10 @@
   "java.import.gradle.enabled": false,
   // 保存时整理 import（默认 false，显式开启，与前端 fixAll 行为对齐）
   "java.saveActions.organizeImports": true,
-  // import 排序：公司包优先归到 com.hellobike
+  // import 排序：java → javax → org → com
   "java.completion.importOrder": [
     "java",
     "javax",
-    "com.hellobike",
     "org",
     "com",
   ],
